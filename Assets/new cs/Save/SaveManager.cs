@@ -11,7 +11,7 @@ public class SaveManager : MonoBehaviour
 
     // 현재 플레이 중인 세이브 데이터
     public SaveData CurrentData { get; private set; }
-
+    private float lastPlayTimeUpdate;
 
     private void Awake()
     {
@@ -24,6 +24,31 @@ public class SaveManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        lastPlayTimeUpdate = Time.unscaledTime;
+    }
+
+    private void Update()
+    {
+        float now = Time.unscaledTime;
+        float delta = now - lastPlayTimeUpdate;
+        lastPlayTimeUpdate = now;
+
+        if (CurrentData == null)
+            return;
+
+        // 실제 게임 플레이 씬에서만 시간 누적
+        string sceneName =
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+
+        if (!sceneName.StartsWith("Heart A"))
+            return;
+
+        // 일시정지 상태에서는 플레이타임 누적하지 않음
+        if (Time.timeScale <= 0f)
+            return;
+
+        CurrentData.playTime += delta;
     }
 
 

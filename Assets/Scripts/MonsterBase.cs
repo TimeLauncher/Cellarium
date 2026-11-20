@@ -129,10 +129,67 @@ public class MonsterBase : MonoBehaviour, IConsumable
     [Tooltip("튀어나온 셀이 PC 쪽으로 날아가기 시작할 때까지의 시간")]
     [Min(0f)] public float cellAbsorbDelay = 0.2f;
 
-    [Header("소환 직후 (둥지에서 소환된 개체)")]
-    [Tooltip("소환된 직후 이 시간 동안은 공격 등 '행동'을 하지 않는다. 이동/추적은 그대로 한다. " +
-             "둥지(MonsterNest)가 소환할 때 자기 값으로 덮어쓴다")]
+    // 기획서 A12~A13 Fix '몬스터 웨이브': 소환 직후엔 공격만 막던 것을 → 이동·추적·공격·피격 판정까지 전부 끄고 '생성 연출'만 하게
+    [Header("소환 직후 = 생성 연출 (둥지·웨이브에서 소환된 개체)")]
+    [Tooltip("생성 연출 시간(초). 이 시간 동안은 이동·추적·공격을 하지 않고 맞지도 않는다(대시도 통과). " +
+             "둥지(MonsterNest)·몬스터 웨이브가 소환할 때 자기 값으로 덮어쓴다")]
     [Min(0f)] public float actionStartDelay = 0f;
+    [Tooltip("생성 연출을 시작할 때 걸 애니메이터 트리거. 컨트롤러에 이 이름의 트리거가 있을 때만 건다")]
+    public string spawnTrigger = "Spawn";
+    [Tooltip("생성 연출을 시작할 때 재생할 소리 (선택)")]
+    public AudioClip spawnSound;
+
+    // 기획서 A12~A13 Fix '몬스터 공통 AI 수정' 1. — 일반 비행균에만 있던 거리 유지를 전 몬스터 공통으로.
+    //   지상형은 좌우로만, 비행형은 2D로 자유롭게 움직인다. 기본값은 끔(비행균만 켜져 있음).
+    [Header("PC와 거리 유지 (공통)")]
+    [Tooltip("켜면 PC에게 끝까지 붙지 않고 아래 거리를 유지하려 한다. " +
+             "★ 공격 사거리(Attack Range 등)보다 멀게 두면 공격을 못 하니 같거나 작게 둘 것")]
+    public bool keepDistance = false;
+    [Tooltip("n: PC와 이 거리(타일)까지만 다가온다. 이보다 가까워지면 바깥으로 물러난다 (지상형은 가로 거리)")]
+    [Min(0.5f)] public float keepDistanceRange = 3f;
+    [Tooltip("(실험) 켜면 n~a 사이에 있을 때 PC 쪽으로 오지 않고 그 띠 안을 돌아다닌다. 끄면 n 거리에서 멈춰 있는다")]
+    public bool wanderInBand = true;
+    [Tooltip("a: 배회하는 띠의 바깥 경계(타일). 이보다 멀면 다가온다")]
+    [Min(0.5f)] public float wanderOuterRange = 6f;
+    [Tooltip("배회 중 새 목적지를 고르는 간격(초)")]
+    [Min(0.1f)] public float wanderRetargetInterval = 1.2f;
+    [Tooltip("배회할 때 속도. 0이면 Move Speed")]
+    [Min(0f)] public float wanderSpeed = 0f;
+
+    // 2. 지형 회피 — 가려는 방향이 막혀 있으면 계속 밀착하지 않고 다른 방향을 찾는다
+    [Header("지형 회피")]
+    [Tooltip("켜면 이동 방향의 벽·바닥·천장을 미리 보고 피한다. " +
+             "비행형: 위쪽 → 아래쪽 → 벽을 따라 미끄러지기 순으로 비어 있는 방향을 찾고, 다 막혀 있으면 예전처럼 벽에 붙는다. " +
+             "지상형: 앞이 벽이면 순찰은 되돌아가고 추적·후퇴는 그 자리에 선다 (바닥·완만한 경사는 벽으로 치지 않는다)")]
+    public bool avoidTerrain = true;
+    [Tooltip("몸 바깥에서 이 거리(타일) 안에 장애물이 있으면 막힌 것으로 본다")]
+    [Min(0.05f)] public float wallDetectDistance = 0.6f;
+
+    // 3. 몬스터 간 거리 — 추적 중 서로 완전히 겹치지 않게 동선을 살짝 벌린다 (공격·패턴·넉백 중엔 적용 안 함)
+    [Header("몬스터 간 거리 유지")]
+    public bool separateFromMonsters = true;
+    [Tooltip("다른 몬스터와 이 거리(타일)보다 가까우면 서로 벌어지려 한다 (몸 중심 기준)")]
+    [Min(0.1f)] public float separationDistance = 1.2f;
+    [Tooltip("벌어지는 힘 (이동 속도 대비 배율). 0.5면 완전히 겹쳤을 때 이동 속도의 절반만큼 옆으로 비킨다")]
+    [Range(0f, 2f)] public float separationStrength = 0.5f;
+
+    // 4. PC 벽 압박 시 후퇴 — PC를 벽까지 몰아붙였으면 새 근접 공격을 잠시 멈추고 거리를 벌린다
+    [Header("PC 벽 압박 시 후퇴")]
+    [Tooltip("켜면 PC가 등 뒤에 벽을 두고 가까이 몰려 있을 때 공격을 잠시 멈추고 뒤로 물러난다. " +
+             "지상형은 PC를 바라본 채 뒷걸음, 비행형은 반대 방향으로 날아가고, 거미균은 뒤로 점프한다")]
+    public bool retreatWhenPinned = false;
+    [Tooltip("PC가 이 거리(타일) 안에 있을 때만 판단한다")]
+    [Min(0.1f)] public float pinCheckRange = 2.5f;
+    [Tooltip("PC 몸 바깥에서 등 뒤로 이 거리(타일) 안에 벽이 있으면 '몰렸다'고 본다")]
+    [Min(0.05f)] public float pinWallDistance = 1f;
+    [Tooltip("PC와 이 거리(타일)가 되면 후퇴를 끝낸다")]
+    [Min(0.5f)] public float retreatDistance = 4f;
+    [Tooltip("후퇴 속도. 0이면 Move Speed")]
+    [Min(0f)] public float retreatSpeed = 0f;
+    [Tooltip("후퇴를 최대 이 시간(초)까지만 한다 (뒤가 막혀 거리를 못 벌려도 여기서 끝)")]
+    [Min(0.1f)] public float retreatMaxTime = 1.5f;
+    [Tooltip("후퇴를 끝낸 뒤 이 시간(초) 동안은 다시 후퇴하지 않는다 (다가가기·물러나기 반복 방지)")]
+    [Min(0f)] public float retreatCooldown = 3f;
 
     [Header("사망 기록 (씬 이동 시 리젠 방지)")]
     [Tooltip("한 번 죽으면 씬을 나갔다 다시 들어와도 되살아나지 않는다. " +
@@ -175,6 +232,34 @@ public class MonsterBase : MonoBehaviour, IConsumable
     private bool hitPlayerThisAttack;
     protected HitboxVisualizer hitboxView;
 
+    // 몬스터 간 거리 유지용 — 물리 쿼리 대신 살아 있는 몬스터 목록을 직접 돈다
+    static readonly System.Collections.Generic.List<MonsterBase> activeMonsters = new System.Collections.Generic.List<MonsterBase>();
+
+    // 사후에 몬스터를 생성했을 때(부유산포균 자폭 등) 알린다 — 몬스터 웨이브가 자식까지 다 잡아야 끝나게
+    public event System.Action<MonsterBase> ChildSpawned;
+
+    // 후퇴 상태
+    protected bool isRetreating;
+    protected float retreatTimer;
+    protected float retreatCooldownTimer;
+
+    // 비행형 지형 회피: 한 번 고른 우회 방향을 잠깐 유지 (매 프레임 바꾸면 떨림)
+    Vector2 detourDir;
+    float detourTimer;
+
+    // 지상형 배회 목적지 (PC 기준 x 오프셋)
+    bool hasGroundWander;
+    float groundWanderOffsetX;
+    float groundWanderTimer;
+
+    // 비행형 배회 목적지 (PC 기준 오프셋)
+    protected bool hasWanderPoint;
+    Vector2 wanderOffset;
+    float wanderTimer;
+
+    // 생성 연출 중 — 이동·추적·공격·피격 전부 꺼짐
+    public bool IsSpawning => actionStartTimer > 0f;
+
     // 공격 준비 동작 중 '여기를 공격한다'는 예고 표시 on/off
     protected void ShowTelegraph(bool on)
     {
@@ -183,6 +268,12 @@ public class MonsterBase : MonoBehaviour, IConsumable
 
     // 내부 "죽었는가" 판정 (AI 정지, 공격 중단 등에 사용)
     protected bool IsDead => currentHp <= 0f;
+
+    // 바깥(대시 판정 등)에서 쓰는 사망 여부 — 섭취할 수 없는 시체(사망 연출 중인 준보스 등)도 포함
+    public bool HasDied => IsDead;
+
+    // 죽으면 노랗게 칠해 '먹을 수 있음'을 보여준다. 섭취하지 않는 타입(사망 연출 후 사라지는 준보스)은 false
+    protected virtual bool TintYellowWhenDead => true;
 
     // 플레이어가 섭취 가능한지 묻는 공개 게이트 — 자폭형 등은 override로 항상 false 가능
     public virtual bool IsConsumable => IsDead;
@@ -238,6 +329,34 @@ public class MonsterBase : MonoBehaviour, IConsumable
             gameObject.AddComponent<ConsumeIndicator>();
 
         if (spr != null) baseColor = spr.color; // 인스펙터에서 구분용으로 지정한 색 보존
+        if (actionStartTimer > 0f) PlaySpawnPresentation();
+    }
+
+    protected virtual void OnEnable() { if (!activeMonsters.Contains(this)) activeMonsters.Add(this); }
+    protected virtual void OnDisable() { activeMonsters.Remove(this); }
+
+    // 애니메이터에 그 이름의 트리거가 있을 때만 건다 (없는 파라미터에 걸면 경고가 쏟아진다)
+    protected void SetTriggerIfExists(string trigger)
+    {
+        if (!HasAnimatorController || string.IsNullOrEmpty(trigger)) return;
+        foreach (var p in animator.parameters)
+            if (p.name == trigger && p.type == AnimatorControllerParameterType.Trigger)
+            {
+                animator.SetTrigger(trigger);
+                return;
+            }
+    }
+
+    // 생성 연출 시작 — 모션 트리거 + 소리
+    void PlaySpawnPresentation()
+    {
+        SetTriggerIfExists(spawnTrigger);
+        if (spawnSound != null)
+        {
+            var src = GetComponent<AudioSource>();
+            if (src == null) { src = gameObject.AddComponent<AudioSource>(); src.playOnAwake = false; }
+            src.PlayOneShot(spawnSound);
+        }
     }
 
     // 씬을 다시 들어왔을 때, 이미 죽인 몬스터는 되살아나지 않는다 (Fix 문서 '씬 이동시 몬스터 리젠이 안 되도록 수정')
@@ -257,7 +376,7 @@ public class MonsterBase : MonoBehaviour, IConsumable
         if (hitFlashTimer > 0f) hitFlashTimer -= Time.deltaTime;
 
         if (spr != null)
-            spr.color = IsDead ? Color.yellow : (hitFlashTimer > 0f ? hitFlashColor : baseColor);
+            spr.color = IsDead && TintYellowWhenDead ? Color.yellow : (hitFlashTimer > 0f ? hitFlashColor : baseColor);
 
         if (IsDead)
         {
@@ -268,6 +387,13 @@ public class MonsterBase : MonoBehaviour, IConsumable
                 if (consumableTimer >= consumableLifetime)
                     OnConsumableTimeout();
             }
+            return;
+        }
+
+        // 생성 연출 중: 감지·접촉 피해·공격 전부 하지 않는다 (순수 연출)
+        if (actionStartTimer > 0f)
+        {
+            actionStartTimer -= Time.deltaTime;
             return;
         }
 
@@ -284,12 +410,289 @@ public class MonsterBase : MonoBehaviour, IConsumable
             knockbackTimer -= Time.deltaTime;
         if (turnPauseTimer > 0f)
             turnPauseTimer -= Time.deltaTime;
-        if (actionStartTimer > 0f)
-            actionStartTimer -= Time.deltaTime; // 소환 직후 행동 지연 (이동은 막지 않는다)
+        if (detourTimer > 0f)
+            detourTimer -= Time.deltaTime;
 
-        // 넉백/공격후 딜레이/인지 중이거나 원점 복귀 중엔 새 공격을 걸지 않는다
-        if (knockbackTimer <= 0f && actionPauseTimer <= 0f && actionStartTimer <= 0f && !IsNoticing && !returningHome)
+        UpdateRetreat();
+
+        // 넉백/공격후 딜레이/인지/후퇴 중이거나 원점 복귀 중엔 새 공격을 걸지 않는다
+        if (knockbackTimer <= 0f && actionPauseTimer <= 0f && !IsNoticing && !returningHome && !isRetreating)
             UpdateBehavior();
+    }
+
+    // ── PC 벽 압박 시 후퇴 ───────────────────────────────────────
+
+    // 이 몬스터가 후퇴를 쓸 수 있는가 (벽에 붙어 기어 다니는 소형 거미균 등은 false)
+    protected virtual bool CanRetreat => true;
+
+    void UpdateRetreat()
+    {
+        if (retreatCooldownTimer > 0f) retreatCooldownTimer -= Time.deltaTime;
+
+        if (isRetreating)
+        {
+            retreatTimer -= Time.deltaTime;
+            if (retreatTimer <= 0f || target == null ||
+                Vector2.Distance(transform.position, target.position) >= retreatDistance)
+                EndRetreat();
+            return;
+        }
+
+        if (!retreatWhenPinned || !CanRetreat || isAttacking || retreatCooldownTimer > 0f) return;
+        if (knockbackTimer > 0f || IsNoticing || returningHome) return;
+        if (IsPlayerPinned()) StartRetreat();
+    }
+
+    // 후퇴 시작. 기본은 이동으로 물러난다(UpdateMovement가 처리). 거미균은 override해서 뒤로 점프한다
+    protected virtual void StartRetreat()
+    {
+        isRetreating = true;
+        retreatTimer = retreatMaxTime;
+    }
+
+    protected void EndRetreat()
+    {
+        if (!isRetreating) return;
+        isRetreating = false;
+        retreatCooldownTimer = retreatCooldown;
+    }
+
+    // PC가 가까이 있고, PC 등 뒤(몬스터 반대쪽)에 벽이 붙어 있는가
+    protected bool IsPlayerPinned()
+    {
+        if (target == null) return false;
+        Vector2 me = transform.position;
+        Vector2 pc = target.position;
+        float dx = pc.x - me.x;
+        if (Mathf.Abs(dx) < 0.05f || Mathf.Abs(dx) > pinCheckRange) return false;
+        if (Mathf.Abs(pc.y - me.y) > Mathf.Max(1.5f, pinCheckRange * 0.6f)) return false; // 위아래로 크게 떨어져 있으면 '몰린' 게 아니다
+
+        Collider2D pcCol = target.GetComponent<Collider2D>();
+        Vector2 pcCenter = pcCol != null ? (Vector2)pcCol.bounds.center : pc;
+        float pcHalf = pcCol != null ? pcCol.bounds.extents.x : 0.4f;
+        Vector2 back = new Vector2(Mathf.Sign(dx), 0f);
+        return CastSurface(pcCenter, back, pcHalf + pinWallDistance, out RaycastHit2D hit) && Mathf.Abs(hit.normal.x) > 0.7f;
+    }
+
+    // 지상형 후퇴: PC를 바라본 채 뒷걸음. 뒤가 벽·낭떠러지면 무리하지 않고 끝낸다
+    protected void RetreatGround()
+    {
+        if (target == null) { EndRetreat(); return; }
+        float dx = target.position.x - transform.position.x;
+        float dir = dx >= 0f ? -1f : 1f;
+        FaceDirection(dx); // 뒤로 걷는다 — PC를 계속 본다
+
+        if (!HasGroundAhead(dir) || IsWallAhead(dir))
+        {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            EndRetreat();
+            return;
+        }
+        float speed = retreatSpeed > 0f ? retreatSpeed : moveSpeed;
+        rb.linearVelocity = new Vector2(dir * speed, rb.linearVelocity.y);
+    }
+
+    // 비행형 후퇴: PC 반대 방향으로 날아간다 (지형 회피 적용)
+    protected void RetreatFlying()
+    {
+        if (target == null) { EndRetreat(); return; }
+        Vector2 away = (Vector2)transform.position - (Vector2)target.position;
+        if (away.sqrMagnitude < 0.0001f) away = Vector2.up;
+        float speed = retreatSpeed > 0f ? retreatSpeed : moveSpeed;
+        rb.linearVelocity = Steer(away.normalized * speed, false);
+        FaceDirection(target.position.x - transform.position.x);
+    }
+
+    // ── 지형 회피 ────────────────────────────────────────────────
+
+    // 몸 중심에서 dir로 몸 크기만 한 원을 쏴서 지형(트리거·몬스터 제외)이 dist 안에 있는가.
+    // blockByPlayer: PC도 장애물로 칠지 (우회 방향을 고를 때만 켠다 — 다가가는 방향 판정에 쓰면 PC에게 못 붙는다)
+    protected bool CastBody(Vector2 dir, float dist, bool blockByPlayer, out RaycastHit2D result)
+    {
+        result = default;
+        if (dir.sqrMagnitude < 0.0001f) return false;
+        Vector2 origin = bodyCollider != null ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
+        float radius = bodyCollider != null ? Mathf.Min(bodyCollider.bounds.extents.x, bodyCollider.bounds.extents.y) * 0.9f : 0.3f;
+
+        float best = float.MaxValue;
+        bool found = false;
+        foreach (var h in Physics2D.CircleCastAll(origin, radius, dir.normalized, dist))
+        {
+            Collider2D c = h.collider;
+            if (c == null || c.isTrigger) continue;
+            if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+            if (c.GetComponentInParent<MonsterBase>() != null) continue;
+            if (!blockByPlayer && c.GetComponentInParent<PlayerController>() != null) continue;
+            if (h.fraction <= 0f) continue; // 시작부터 겹친 것(이미 닿아 있는 면)은 앞을 막는 게 아니다
+            if (h.distance < best) { best = h.distance; result = h; found = true; }
+        }
+        return found;
+    }
+
+    // 지상형: 진행 방향 바로 앞이 벽인가. 발밑보다 조금 위에서 가로로 쏴서 바닥·완만한 경사는 벽으로 치지 않는다
+    protected bool IsWallAhead(float dirX)
+    {
+        if (!avoidTerrain || bodyCollider == null || Mathf.Abs(dirX) < 0.01f) return false;
+        Bounds b = bodyCollider.bounds;
+        float lift = Mathf.Min(b.extents.y, 0.25f); // 발목 높이 — 턱이 아주 낮으면 넘어가게 둔다
+        Vector2 origin = new Vector2(b.center.x, b.min.y + lift + 0.05f);
+        float dist = b.extents.x + wallDetectDistance;
+        return CastSurface(origin, new Vector2(Mathf.Sign(dirX), 0f), dist, out RaycastHit2D hit) && Mathf.Abs(hit.normal.x) > 0.7f;
+    }
+
+    // 비행형: 가려는 속도가 지형에 막히면 위 → 아래 → 벽 따라 미끄러지기 순으로 비어 있는 방향을 고른다.
+    // 다 막혔으면 원래 속도 그대로(= 예전처럼 벽에 밀착). 지상형(중력 있음)엔 쓰지 않는다
+    protected Vector2 Steer(Vector2 desired, bool approachingPlayer)
+    {
+        if (!avoidTerrain || desired.sqrMagnitude < 0.0001f) return desired;
+        float speed = desired.magnitude;
+        Vector2 dir = desired / speed;
+        float look = wallDetectDistance + speed * Time.fixedDeltaTime;
+
+        if (!CastBody(dir, look, false, out RaycastHit2D block))
+        {
+            detourTimer = 0f;
+            return desired;
+        }
+
+        // 직전에 고른 우회 방향이 아직 비어 있으면 그대로 간다
+        if (detourTimer > 0f && !CastBody(detourDir, look, true, out _))
+            return detourDir * speed;
+
+        Vector2 n = block.normal;
+        Vector2 slide = dir - Vector2.Dot(dir, n) * n; // 벽면을 따라가는 성분
+        Vector2[] candidates =
+        {
+            Vector2.up,
+            (dir + Vector2.up).normalized,
+            Vector2.down,
+            (dir + Vector2.down).normalized,
+            slide.sqrMagnitude > 0.01f ? slide.normalized : Vector2.zero,
+        };
+        foreach (var c in candidates)
+        {
+            if (c.sqrMagnitude < 0.01f) continue;
+            if (Vector2.Dot(c, n) < -0.1f) continue; // 벽 속으로 파고드는 방향은 제외
+            if (CastBody(c, look, true, out _)) continue;
+            detourDir = c;
+            detourTimer = 0.3f;
+            return c * speed;
+        }
+        return desired; // 갈 곳이 없다 — 기존처럼 벽면으로 몰림
+    }
+
+    // ── 몬스터 간 거리 ───────────────────────────────────────────
+
+    // 근처 몬스터에게서 멀어지는 방향 × 세기 (이동 속도에 곱해 더한다)
+    protected Vector2 SeparationPush()
+    {
+        if (!separateFromMonsters || separationStrength <= 0f) return Vector2.zero;
+        Vector2 me = bodyCollider != null ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
+        Vector2 push = Vector2.zero;
+        foreach (var m in activeMonsters)
+        {
+            if (m == null || m == this || m.IsDead) continue;
+            Vector2 other = m.bodyCollider != null ? (Vector2)m.bodyCollider.bounds.center : (Vector2)m.transform.position;
+            Vector2 d = me - other;
+            float dist = d.magnitude;
+            if (dist >= separationDistance) continue;
+            // 완전히 같은 자리면 인스턴스 id로 좌우를 갈라 둘이 같은 쪽으로 밀리지 않게
+            Vector2 away = dist > 0.01f ? d / dist : new Vector2(GetInstanceID() > m.GetInstanceID() ? 1f : -1f, 0f);
+            push += away * (1f - dist / separationDistance);
+        }
+        return push * separationStrength;
+    }
+
+    // ── PC와 거리 유지 ───────────────────────────────────────────
+
+    // 거리 유지 범위 안이면 true + 그 속도. 범위 밖이면 false (= 평소처럼 다가간다)
+    // 비행형(2D)
+    protected bool KeepDistance2D(float approachSpeed, out Vector2 velocity)
+    {
+        velocity = Vector2.zero;
+        if (!keepDistance || target == null) { hasWanderPoint = false; return false; }
+
+        Vector2 toTarget = target.position - transform.position;
+        float dist = toTarget.magnitude;
+        float outer = Mathf.Max(keepDistanceRange, wanderInBand ? wanderOuterRange : keepDistanceRange);
+        if (dist >= outer) { hasWanderPoint = false; return false; }
+
+        if (dist < keepDistanceRange)
+        {
+            hasWanderPoint = false;
+            Vector2 away = dist > 0.01f ? -toTarget / dist : Vector2.up;
+            velocity = away * approachSpeed;
+            return true;
+        }
+
+        if (!wanderInBand) return true; // n 거리에서 멈춰 있는다
+
+        wanderTimer -= Time.fixedDeltaTime;
+        Vector2 targetPos = target.position;
+        Vector2 dest = targetPos + wanderOffset;
+        if (!hasWanderPoint || wanderTimer <= 0f || Vector2.Distance(transform.position, dest) < 0.3f)
+        {
+            // 띠 안의 무작위 지점. 지금 있는 쪽 반원에서 고른다 — PC를 가로질러 반대편으로 넘어가면 부딪힌다
+            Vector2 side = -toTarget.normalized;
+            Vector2 d = (Vector2)(Quaternion.Euler(0f, 0f, Random.Range(-75f, 75f)) * side);
+            wanderOffset = d * Random.Range(keepDistanceRange, outer);
+            wanderTimer = wanderRetargetInterval;
+            hasWanderPoint = true;
+            dest = targetPos + wanderOffset;
+        }
+
+        Vector2 move = dest - (Vector2)transform.position;
+        float speed = wanderSpeed > 0f ? wanderSpeed : moveSpeed;
+        velocity = move.magnitude > 0.05f ? move.normalized * speed : Vector2.zero;
+        return true;
+    }
+
+    // 지상형(좌우). 반환값 = 이번 프레임 x 속도
+    protected bool KeepDistanceGround(float approachSpeed, out float velocityX)
+    {
+        velocityX = 0f;
+        if (!keepDistance || target == null) { hasGroundWander = false; return false; }
+
+        float dx = target.position.x - transform.position.x;
+        float adx = Mathf.Abs(dx);
+        float outer = Mathf.Max(keepDistanceRange, wanderInBand ? wanderOuterRange : keepDistanceRange);
+        if (adx >= outer) { hasGroundWander = false; return false; }
+
+        FaceDirection(dx); // 거리를 두는 동안에도 PC를 본다
+
+        float dir;
+        float speed;
+        if (adx < keepDistanceRange)
+        {
+            hasGroundWander = false;
+            dir = dx >= 0f ? -1f : 1f;
+            speed = approachSpeed;
+        }
+        else if (!wanderInBand)
+        {
+            return true;
+        }
+        else
+        {
+            groundWanderTimer -= Time.fixedDeltaTime;
+            float destX = target.position.x + groundWanderOffsetX;
+            if (!hasGroundWander || groundWanderTimer <= 0f || Mathf.Abs(destX - transform.position.x) < 0.2f)
+            {
+                float side = dx >= 0f ? -1f : 1f; // 지금 있는 쪽
+                groundWanderOffsetX = side * Random.Range(keepDistanceRange, outer);
+                groundWanderTimer = wanderRetargetInterval;
+                hasGroundWander = true;
+                destX = target.position.x + groundWanderOffsetX;
+            }
+            float mx = destX - transform.position.x;
+            if (Mathf.Abs(mx) < 0.05f) return true;
+            dir = Mathf.Sign(mx);
+            speed = wanderSpeed > 0f ? wanderSpeed : moveSpeed;
+        }
+
+        if (!HasGroundAhead(dir) || IsWallAhead(dir)) return true; // 막혀 있으면 그 자리에 선다
+        velocityX = dir * speed;
+        return true;
     }
 
     // 순찰 중이던 몬스터가 PC를 처음 본 순간 noticeDuration만큼 멈춘다 (모션·소리 자리)
@@ -326,6 +729,12 @@ public class MonsterBase : MonoBehaviour, IConsumable
     protected virtual void FixedUpdate()
     {
         if (IsDead) return;
+        if (IsSpawning)
+        {
+            // 생성 연출 중엔 제자리 (중력이 있는 지상형은 떨어지는 것만 둔다)
+            if (rb != null) rb.linearVelocity = rb.gravityScale == 0f ? Vector2.zero : new Vector2(0f, rb.linearVelocity.y);
+            return;
+        }
         UpdateMovement();
     }
 
@@ -478,6 +887,12 @@ public class MonsterBase : MonoBehaviour, IConsumable
             return;
         }
 
+        if (isRetreating)
+        {
+            RetreatGround();
+            return;
+        }
+
         // 추격 제한: 원점에서 너무 멀어지면 복귀. 원점에 다 돌아올 때까지는 다시 쫓지 않는다(경계선 진동 방지)
         if (returningHome)
         {
@@ -510,7 +925,7 @@ public class MonsterBase : MonoBehaviour, IConsumable
         }
         if (actionPauseTimer > 0f)
         {
-            if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            if (rb != null) rb.linearVelocity = rb.gravityScale == 0f ? Vector2.zero : new Vector2(0f, rb.linearVelocity.y);
             return true;
         }
         return false;
@@ -547,7 +962,7 @@ public class MonsterBase : MonoBehaviour, IConsumable
 
         float dir = Mathf.Sign(dx);
         FaceDirection(dir);
-        if (!HasGroundAhead(dir))
+        if (!HasGroundAhead(dir) || IsWallAhead(dir))
         {
             // 발밑이 끊겨 있으면 더 못 감 — 그 자리에서 복귀 종료
             returningHome = false;
@@ -560,6 +975,17 @@ public class MonsterBase : MonoBehaviour, IConsumable
     protected virtual void MoveTowardsTarget()
     {
         float dx = target.position.x - transform.position.x;
+
+        // PC와 거리 유지 범위 안이면 다가가지 않는다 (물러나거나 띠 안을 배회)
+        if (KeepDistanceGround(ChaseMoveSpeed, out float keepVx))
+        {
+            lastChaseDir = 0;
+            float vx = keepVx + SeparationPush().x * ChaseMoveSpeed;
+            if (Mathf.Abs(vx) > 0.01f && (!HasGroundAhead(Mathf.Sign(vx)) || IsWallAhead(Mathf.Sign(vx)))) vx = 0f;
+            rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
+            return;
+        }
+
         int dir = dx > 0.02f ? 1 : (dx < -0.02f ? -1 : 0);
 
         // 추적 중 PC가 반대편으로 넘어가 이동 방향이 급전환되면 잠깐 멈췄다가 따라간다 (QA: 0.5초 내외)
@@ -573,14 +999,19 @@ public class MonsterBase : MonoBehaviour, IConsumable
             return;
         }
 
-        // 쫓아가더라도 낭떠러지 앞에서는 멈춘다
-        if (!HasGroundAhead(Mathf.Sign(dx)))
+        // 쫓아가더라도 낭떠러지·벽 앞에서는 멈춘다 (벽에 계속 밀착하지 않게)
+        if (!HasGroundAhead(Mathf.Sign(dx)) || IsWallAhead(Mathf.Sign(dx)))
         {
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return;
         }
 
-        rb.linearVelocity = new Vector2(Mathf.Sign(dx) * ChaseMoveSpeed, rb.linearVelocity.y);
+        // 다른 몬스터와 겹치지 않게 살짝 벌린다. 벌리는 쪽이 막혀 있으면 벌리지 않는다
+        float chaseVx = Mathf.Sign(dx) * ChaseMoveSpeed + SeparationPush().x * ChaseMoveSpeed;
+        if (Mathf.Abs(chaseVx) > 0.01f && Mathf.Sign(chaseVx) != Mathf.Sign(dx) &&
+            (!HasGroundAhead(Mathf.Sign(chaseVx)) || IsWallAhead(Mathf.Sign(chaseVx))))
+            chaseVx = 0f;
+        rb.linearVelocity = new Vector2(chaseVx, rb.linearVelocity.y);
     }
 
     // 정해진 구간을 반복 이동 + 주기적으로 정지 (기획서 "기본 행동" 공통 패턴)
@@ -607,9 +1038,9 @@ public class MonsterBase : MonoBehaviour, IConsumable
             patrolDir = 1;
             RerollPatrolLeg();
         }
-        else if (!HasGroundAhead(patrolDir))
+        else if (!HasGroundAhead(patrolDir) || IsWallAhead(patrolDir))
         {
-            // 순찰 구간이 남았어도 발밑이 끊기면 되돌아간다
+            // 순찰 구간이 남았어도 발밑이 끊기거나 앞이 벽이면 되돌아간다
             patrolDir = -patrolDir;
             RerollPatrolLeg();
         }
@@ -719,7 +1150,7 @@ public class MonsterBase : MonoBehaviour, IConsumable
     // hitDirection: 공격이 날아온 방향(대시 진행 방향 등). 이펙트를 그쪽으로 뻗게 하는 데만 쓴다
     public virtual void TakeDamage(float amount, Vector2 hitDirection = default)
     {
-        if (IsDead) return;
+        if (IsDead || IsSpawning) return; // 생성 연출 중엔 피격 판정 없음
         currentHp = Mathf.Max(0f, currentHp - amount);
 
         PlayHitEffect(hitDirection);
@@ -807,6 +1238,25 @@ public class MonsterBase : MonoBehaviour, IConsumable
         actionStartDelay = Mathf.Max(0f, actionDelay);
         actionStartTimer = actionStartDelay;
         if (!dropCells) cellDropTotal = 0; // 소환된 몬스터는 셀을 떨구지 않는다 (무한 파밍 방지)
+        if (actionStartTimer > 0f) PlaySpawnPresentation();
+    }
+
+    // 죽으면서 몬스터를 낳는 타입(부유산포균 등)이 쓰는 생성 함수.
+    // 생성한 몬스터를 ChildSpawned로 알려서 몬스터 웨이브가 '자식까지 다 잡아야 끝'으로 판정할 수 있게 한다.
+    protected MonsterBase SpawnChildMonster(GameObject prefab, Vector3 position)
+    {
+        if (prefab == null) return null;
+        GameObject go = Instantiate(prefab, position, Quaternion.identity);
+        MonsterBase child = go.GetComponent<MonsterBase>();
+        if (child == null) return null;
+
+        // 런타임 생성 개체 — 사망 기록을 남기지 않는다 (같은 이름 "(Clone)"끼리 기록이 겹쳐 다음 개체가 바로 사라지던 문제도 막는다)
+        child.spawnedAtRuntime = true;
+        // 둥지·웨이브에서 나와 셀을 안 주는 부모의 자식도 셀을 안 준다 (무한 파밍 방지)
+        if (spawnedAtRuntime && cellDropTotal <= 0) child.cellDropTotal = 0;
+
+        ChildSpawned?.Invoke(child);
+        return child;
     }
 
     protected virtual void OnDrawGizmosSelected()

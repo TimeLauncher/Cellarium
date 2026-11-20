@@ -59,6 +59,19 @@ public class PlayerController : MonoBehaviour
     [Tooltip("대시가 끝난 뒤 이 시간 동안 점프·대시·섭취 입력을 받지 않는다 (대시 직후 점프가 새어나가는 문제 방지)")]
     public float dashRecoverTime = 0.08f;
 
+    // A12~A13 Fix '화이트셀 대시 공격 콜라이더 추가': 이동·피격 콜라이더와 별개로 전방에 대시 공격 범위를 둬서 여유 있게 맞게.
+    [Header("대시 공격 범위")]
+    [Tooltip("대시 공격 범위로 쓸 BoxCollider2D (자식 오브젝트). 오른쪽으로 대시할 때 기준의 위치·크기로 잡으면 " +
+             "대시 방향으로 돌려서 판정한다. 콜라이더는 꺼 둔 채 '모양'으로만 쓴다 (켜 두면 포탈·셀 같은 트리거를 앞에서 건드림). " +
+             "비우고 아래 Auto Create를 켜 두면 실행 시 기본 크기로 만든다. 둘 다 없으면 예전처럼 몸 크기 원으로만 판정")]
+    public BoxCollider2D dashAttackCollider;
+    [Tooltip("Dash Attack Collider가 비어 있으면 실행 시 자식 'DashAttackCollider'를 기본 크기로 만든다")]
+    public bool autoCreateDashAttackCollider = true;
+    [Tooltip("자동으로 만들 때의 크기 (가로, 세로 — 화이트셀 로컬 단위)")]
+    public Vector2 dashAttackColliderSize = new Vector2(1.2f, 1.1f);
+    [Tooltip("자동으로 만들 때의 중심 위치 (앞쪽, 위쪽 — 화이트셀 로컬 단위)")]
+    public Vector2 dashAttackColliderOffset = new Vector2(0.55f, 0f);
+
     // 기타 메모 '몬스터 대쉬로 때리고 나서 떨어질 때 공중에 좀 있다가 천천히 떨어지기' (화이트셀 쪽 연출).
     // 처음엔 튕겨 오른 꼭대기에서 멈췄다가 천천히 떨어지게 했는데, 테스트 결과 너무 오래 떠 있어서
     // '공격 피드백' 느낌의 히트스톱으로 바꿨다: 맞히는 순간 화이트셀이 아주 짧게 그 자리에 멈췄다가(애니메이션도 정지)
@@ -392,6 +405,56 @@ private RuntimeAnimatorController cloneAnimatorController;
         col = bodyColliders.Count > 0 ? bodyColliders[0] : GetComponent<Collider2D>();
         originalMat = col != null ? col.sharedMaterial : null;
         noFrictionMat = new PhysicsMaterial2D("NoFriction") { friction = 0f, bounciness = 0f };
+
+        if (dashAttackCollider == null && autoCreateDashAttackCollider)
+            dashAttackCollider = CreateDashAttackCollider();
+        if (dashAttackCollider != null) dashAttackCollider.enabled = false; // 모양으로만 쓴다
+    }
+
+    // 자식 'DashAttackCollider' (꺼진 트리거 BoxCollider2D)를 만든다. 에디터에선 컴포넌트 우클릭 메뉴로도 만들 수 있다
+    BoxCollider2D CreateDashAttackCollider()
+    {
+        Transform existing = transform.Find("DashAttackCollider");
+        if (existing != null && existing.TryGetComponent(out BoxCollider2D found)) return found;
+
+        var go = new GameObject("DashAttackCollider");
+        go.layer = gameObject.layer;
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = new Vector3(dashAttackColliderOffset.x, dashAttackColliderOffset.y, 0f);
+        var box = go.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        box.size = dashAttackColliderSize;
+        box.enabled = false;
+        return box;
+    }
+
+    [ContextMenu("대시 공격 콜라이더 만들기")]
+    void CreateDashAttackColliderMenu()
+    {
+        dashAttackCollider = CreateDashAttackCollider();
+#if UNITY_EDITOR
+        UnityEditor.Undo.RegisterCreatedObjectUndo(dashAttackCollider.gameObject, "Create DashAttackCollider");
+        UnityEditor.EditorUtility.SetDirty(this);
+#endif
+    }
+
+    // 대시 공격 박스(오른쪽 기준으로 잡은 모양)를 대시 방향으로 돌려 겹치는 콜라이더를 찾는다.
+    // 위치는 화이트셀 로컬 값에서 직접 계산한다 — 대시 중 몸을 기울여도(rotateOnDash) 박스가 엉뚱하게 돌지 않게
+    Collider2D[] DashAttackBoxHits(Vector2 dashDir, int mask)
+    {
+        if (dashAttackCollider == null || dashDir.sqrMagnitude < 0.0001f) return System.Array.Empty<Collider2D>();
+
+        Transform ct = dashAttackCollider.transform;
+        Vector3 ps = transform.lossyScale;
+        Vector2 local = (Vector2)ct.localPosition + Vector2.Scale(dashAttackCollider.offset, (Vector2)ct.localScale);
+        Vector2 center = new Vector2(local.x * Mathf.Abs(ps.x), local.y * Mathf.Abs(ps.y));
+        Vector2 size = Vector2.Scale(dashAttackCollider.size, new Vector2(Mathf.Abs(ps.x * ct.localScale.x), Mathf.Abs(ps.y * ct.localScale.y)));
+
+        float angle = Mathf.Atan2(dashDir.y, dashDir.x) * Mathf.Rad2Deg;
+        // 왼쪽 대시는 박스를 뒤집어서(위아래 유지) 돌린다
+        if (dashDir.x < 0f) { center.x = -center.x; angle -= 180f; }
+        Vector2 world = (Vector2)transform.position + (Vector2)(Quaternion.Euler(0f, 0f, angle) * center);
+        return Physics2D.OverlapBoxAll(world, size, angle, mask);
     }
 
     void Start()
@@ -769,7 +832,10 @@ private RuntimeAnimatorController cloneAnimatorController;
         // 마찰이 남아 있으면 벽 슬라이딩을 꺼놔도 벽 방향 키를 누르는 것만으로 벽에 매달린다
         // (좌우 이동은 velocity로 직접 제어하므로 공중에서 마찰이 필요한 곳이 없다).
         // 지상에선 원래 머티리얼로 되돌려 경사면에 서 있는 동작을 유지한다.
-        SetBodyMaterial(isGrounded ? originalMat : noFrictionMat);
+        // ★ A12~A13 Fix '벽에 붙은 상태에서 점프 시 기존 점프보다 낮게 점프됨':
+        //   벽에 붙어 땅에서 뛰면 발이 떨어지기 전 몇 프레임 동안 원래 머티리얼의 마찰이 벽에 걸려 상승 속도를 깎았다.
+        //   벽에 닿아 있으면 땅 위여도 마찰을 끈다.
+        SetBodyMaterial(isGrounded && !isOnWall ? originalMat : noFrictionMat);
 
         // 분열 대시 준비: 완전 고정
         if (isDashReady)
@@ -820,10 +886,18 @@ private RuntimeAnimatorController cloneAnimatorController;
         else if (wallJumpTimer > 0f)
             wallJumpTimer -= Time.fixedDeltaTime;
         else if (!isSlamming)
-            rb.linearVelocity = new Vector2(moveX * moveSpeed * Traversal.MoveMultiplier, rb.linearVelocity.y);
+        {
+            // 벽 쪽으로 키를 누르고 있어도 벽 속으로 속도를 넣지 않는다 — 벽에 밀착해 비비면서 생기는 밀림·감속 제거
+            float vx = moveX * moveSpeed * Traversal.MoveMultiplier;
+            if (isOnWall && wallDir != 0 && Mathf.Sign(vx) == wallDir && Mathf.Abs(vx) > 0.01f) vx = 0f;
+            rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
+        }
 
-        // 벽 슬라이딩
+        // 벽 슬라이딩 — 올라가는 중엔 걸지 않는다.
+        // ★ A12~A13 Fix: 벽에 붙어 점프하면 땅을 떠나자마자 이 슬라이딩이 상승 속도를 -wallSlideSpeed로 덮어써서
+        //   점프가 낮게 끊겼다. 정점을 지나 떨어지기 시작할 때부터 미끄러진다.
         bool isWallSliding = allowWallSlide && isOnWall && !isGrounded && !isSlamming && wallJumpTimer <= 0f && !isClone &&
+            rb.linearVelocity.y <= 0f &&
             ((wallDir == 1 && moveX > 0) || (wallDir == -1 && moveX < 0));
         if (isWallSliding)
         {
@@ -1481,14 +1555,20 @@ private RuntimeAnimatorController cloneAnimatorController;
 
             float castRadius = col != null ? col.bounds.extents.x : 0.3f;
             float castDist = vel.magnitude * Time.deltaTime;
-            RaycastHit2D[] hits = Physics2D.CircleCastAll(transform.position, castRadius, vel.normalized, castDist, monsterMask);
-            foreach (var hit in hits)
+            // 몸 크기 원 + 대시 공격 콜라이더(전방 범위) 둘 중 하나라도 닿으면 적중
+            List<Collider2D> hits = new List<Collider2D>();
+            foreach (var h in Physics2D.CircleCastAll(transform.position, castRadius, vel.normalized, castDist, monsterMask))
+                hits.Add(h.collider);
+            hits.AddRange(DashAttackBoxHits(dashDir, monsterMask));
+            foreach (var hitCol in hits)
             {
-                MonsterBase monster = hit.collider.GetComponent<MonsterBase>();
+                if (hitCol == null) continue;
+                MonsterBase monster = hitCol.GetComponent<MonsterBase>();
 
                 // 섭취 가능(= 죽은) 몬스터는 대시 적중 대상이 아니다.
                 // 시체에 적중 판정이 나면 플레이어가 튕겨나가 대시가 끊기고, 섭취하러 파고들 수가 없다.
-                if (monster != null && monster.IsConsumable) continue;
+                // 섭취할 수 없는 시체(사망 연출 중인 준보스)와 생성 연출 중인 몬스터도 통과한다 (A12~A13 Fix)
+                if (monster != null && (monster.IsConsumable || monster.HasDied || monster.IsSpawning)) continue;
 
                 if (monster != null && !hitMonsters.Contains(monster))
                 {
@@ -1516,9 +1596,14 @@ private RuntimeAnimatorController cloneAnimatorController;
             // 한 번 대시에 한 번만 맞고, 몬스터와 똑같이 튕겨나온다.
             if (!knockedBack)
             {
-                foreach (var hit in Physics2D.CircleCastAll(transform.position, castRadius, vel.normalized, castDist + 0.05f))
+                List<Collider2D> objHits = new List<Collider2D>();
+                foreach (var h in Physics2D.CircleCastAll(transform.position, castRadius, vel.normalized, castDist + 0.05f))
+                    objHits.Add(h.collider);
+                objHits.AddRange(DashAttackBoxHits(dashDir, Physics2D.AllLayers));
+                foreach (var hitCol in objHits)
                 {
-                    DestructibleObject target = hit.collider.GetComponentInParent<DestructibleObject>();
+                    if (hitCol == null) continue;
+                    DestructibleObject target = hitCol.GetComponentInParent<DestructibleObject>();
                     if (target == null || target.IsDestroyed) continue;
 
                     target.TakeDamage(dashAttackDamage, dashDir);
@@ -1697,6 +1782,7 @@ private RuntimeAnimatorController cloneAnimatorController;
         fissionCloneEventPending = false;
         fissionCommitted = false;
         moveX = 0f;
+        playerSFX?.PlayFissionChargeSound();
         if (!HasAnimatorController) return;
 
         // 컨트롤러의 Fission 전이는 idle에서만 나가서, 착지·이동 모션이 덜 끝난 순간 Q를 누르면 모션이 안 나왔다.
@@ -1714,6 +1800,7 @@ private RuntimeAnimatorController cloneAnimatorController;
         if (!isFissionCharging) return;
         isFissionCharging = false;
         fissionHoldTimer = 0f;
+        playerSFX?.StopFissionChargeSound(); // 홀드를 못 채웠으면 차지음도 끊는다
         CancelFissionMotion();
     }
 
@@ -1773,6 +1860,7 @@ private RuntimeAnimatorController cloneAnimatorController;
         clone.transform.localScale *= cloneScaleRatio;
 
         SetupClone(clone);
+        playerSFX?.PlayFissionSpawnSound();
         Debug.Log("분열체 생성됨! (조작하려면 숫자키를 누르세요)");
     }
 

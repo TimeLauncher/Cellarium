@@ -12,9 +12,21 @@ public class HealCell : MonoBehaviour, IConsumable
     public float dropSpeed = 12f;
 
     bool dropping;
+    TerrainBallistic flight;
 
-    // 떨어지는 동안엔 먹을 수 없다
-    public bool IsConsumable => !dropping;
+    // 떨어지는(날아가는) 동안엔 먹을 수 없다
+    public bool IsConsumable => !dropping && (flight == null || flight.Landed);
+
+    // 포물선으로 튀어나와 중력을 받아 바닥에 내려앉는다. 벽·천장에 닿으면 튕겨서 벽 밖으로 나가지 않는다
+    // (기획서 A12~A13 Fix (2): 침식 거미균 회복 오브젝트가 몸 중심에서 셀이 터져 나오듯)
+    public void Launch(Vector2 velocity, float gravity)
+    {
+        StopAllCoroutines();
+        dropping = false;
+        Collider2D col = GetComponent<Collider2D>();
+        float r = col != null ? Mathf.Min(col.bounds.extents.x, col.bounds.extents.y) : 0.25f;
+        flight = TerrainBallistic.Launch(gameObject, velocity, gravity, r);
+    }
 
     void Awake()
     {

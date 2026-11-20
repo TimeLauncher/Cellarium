@@ -42,6 +42,9 @@ public class SmallSpiderGerm : MonsterBase
         AlignToSurface();
     }
 
+    // 벽·천장에 붙어 원거리로 쏘는 몬스터라 '벽 압박 후퇴'는 쓰지 않는다
+    protected override bool CanRetreat => false;
+
     protected void AlignToSurface()
     {
         float angle = Mathf.Atan2(surfaceNormal.y, surfaceNormal.x) * Mathf.Rad2Deg - 90f;
@@ -114,9 +117,25 @@ public class SmallSpiderGerm : MonsterBase
             // 기획서 A12~A13 (2): PC 좌표를 너무 정직하게 따라오지 않도록,
             // 벽을 따라가는 축에서 PC와의 차이가 alignTolerance 안이면 멈춘다 (양쪽 벽이면 PC Y 10 → 9~11에서 정지)
             float along = Vector2.Dot(target.position - transform.position, Tangent);
+            float sep = Vector2.Dot(SeparationPush(), Tangent) * ChaseMoveSpeed; // 다른 몬스터와 겹치지 않게 (면을 따라가는 축으로만)
+
+            // 기획서 A12~A13 Fix: 거리 유지 공통화 (면을 따라가는 축 기준, 기본 꺼짐)
+            if (keepDistance)
+            {
+                float a = Mathf.Abs(along);
+                float outer = Mathf.Max(keepDistanceRange, wanderInBand ? wanderOuterRange : keepDistanceRange);
+                if (a < outer)
+                {
+                    lastChaseDir = 0;
+                    float away = a < keepDistanceRange ? (along >= 0f ? -1f : 1f) * ChaseMoveSpeed : 0f;
+                    rb.linearVelocity = Tangent * (away + sep);
+                    return;
+                }
+            }
+
             if (Mathf.Abs(along) <= alignTolerance)
             {
-                rb.linearVelocity = Vector2.zero;
+                rb.linearVelocity = Tangent * sep;
                 return;
             }
 
@@ -126,7 +145,7 @@ public class SmallSpiderGerm : MonsterBase
                 rb.linearVelocity = Vector2.zero;
                 return;
             }
-            rb.linearVelocity = Tangent * dirAlong * ChaseMoveSpeed;
+            rb.linearVelocity = Tangent * (dirAlong * ChaseMoveSpeed + sep);
         }
         else
         {

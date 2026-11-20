@@ -5,21 +5,9 @@ public class FlyingGerm : MonsterBase
 {
     // 추적 속도(chaseSpeed)는 MonsterBase로 옮겼다 (전 몬스터 공통 항목). 비행균은 체크와 상관없이 항상 그 값으로 추적한다.
 
-    // 기획서 A12~A13 (3) 비행균: 계속 다가와 몸으로 부딪히지 않고 PC와 거리를 둔다
-    [Header("거리 유지")]
-    [Tooltip("켜면 PC에게 끝까지 붙지 않고 아래 거리를 유지하려 한다. 끄면 예전처럼 PC 위치로 곧장 쫓아간다")]
-    public bool keepDistance = true;
-    [Tooltip("n: PC와 이 거리(타일)까지만 다가온다. 이보다 가까워지면 오히려 바깥으로 물러난다. " +
-             "돌진 사거리(Dive Attack Range)보다 크면 돌진을 못 하니 같거나 작게 둘 것")]
-    [Min(0.5f)] public float keepDistanceRange = 3f;
-    [Tooltip("(실험) 켜면 n~a 사이에 있을 때 PC 쪽으로 오지 않고 그 띠 안을 돌아다닌다. 끄면 n 거리에서 멈춰 떠 있는다")]
-    public bool wanderInBand = true;
-    [Tooltip("a: 배회하는 띠의 바깥 경계(타일). 이보다 멀면 다가온다")]
-    [Min(0.5f)] public float wanderOuterRange = 6f;
-    [Tooltip("배회 중 새 목적지를 고르는 간격(초)")]
-    [Min(0.1f)] public float wanderRetargetInterval = 1.2f;
-    [Tooltip("배회할 때 속도. 0이면 Move Speed")]
-    [Min(0f)] public float wanderSpeed = 0f;
+    // 기획서 A12~A13 (3)의 거리 유지(Keep Distance 등)는 A12~A13 Fix에서 MonsterBase로 옮겼다 (전 몬스터 공통).
+    // 필드 이름이 같아서 이미 배치된 비행균의 값은 그대로 남는다. 새로 붙이면 Reset에서 켜 준다.
+    // ★ Keep Distance Range가 돌진 사거리(Dive Attack Range)보다 크면 돌진을 못 하니 같거나 작게 둘 것
 
     [Header("공중 돌진")]
     public float diveAttackRange = 3f; // 이 거리 이내면 돌진 시전
@@ -44,8 +32,25 @@ public class FlyingGerm : MonsterBase
              "PC 바로 위/아래에서 x가 조금만 흔들려도 좌우가 계속 뒤집혀 엉뚱한 쪽을 보며 날아가던 문제 방지")]
     [Min(0f)] public float faceDeadZone = 0.3f;
 
+    // 기획서 A12~A13 Fix (1) 비행균: 돌진 중 벽·바닥에 부딪혀도 정해진 시간만큼 돌진이 계속되던 문제
+    [Header("돌진 중 지형 충돌")]
+    [Tooltip("켜면 돌진 중 벽·바닥·천장 등 지형(PC·몬스터 제외)에 부딪히는 순간 돌진을 끊고 살짝 튕겨난 뒤 잠깐 멈춘다")]
+    public bool stopDiveOnTerrainHit = true;
+    [Tooltip("부딪힌 반대 방향으로 튕겨나는 속도")]
+    [Min(0f)] public float diveBounceSpeed = 3f;
+    [Tooltip("튕겨나는 시간(초)")]
+    [Min(0f)] public float diveBounceTime = 0.15f;
+    [Tooltip("튕겨난 뒤 제자리에 멈춰 있는 시간(초). 끝나면 행동 재개")]
+    [Min(0f)] public float diveBouncePause = 0.5f;
+
     private Vector2 diveDir;
     private bool isDiving;
+
+    // 컴포넌트를 처음 붙였을 때 — 비행균은 거리 유지가 원래 켜져 있었다
+    void Reset()
+    {
+        keepDistance = true;
+    }
 
     protected override void Update()
     {
@@ -122,7 +127,19 @@ public class FlyingGerm : MonsterBase
 
         if (isAttacking)
         {
+            if (isDiving && stopDiveOnTerrainHit &&
+                CastBody(diveDir, diveSpeed * Time.fixedDeltaTime + 0.05f, false, out RaycastHit2D wall))
+            {
+                BounceOffTerrain(wall.normal);
+                return;
+            }
             rb.linearVelocity = isDiving ? diveDir * diveSpeed : Vector2.zero;
+            return;
+        }
+
+        if (isRetreating)
+        {
+            RetreatFlying();
             return;
         }
 
@@ -142,16 +159,14 @@ public class FlyingGerm : MonsterBase
         if (target != null)
         {
             Vector2 toTarget = target.position - transform.position;
-            float dist = toTarget.magnitude;
             float dx = toTarget.x;
 
-            if (keepDistance && dist < Mathf.Max(wanderInBand ? wanderOuterRange : keepDistanceRange, keepDistanceRange))
+            if (KeepDistance2D(chaseSpeed, out Vector2 keepVel))
             {
-                ChaseKeepingDistance(toTarget, dist);
+                rb.linearVelocity = Steer(keepVel + SeparationPush() * chaseSpeed, false);
                 if (Mathf.Abs(dx) > faceDeadZone) FaceDirection(dx);
                 return;
             }
-            hasWanderPoint = false;
 
             // 추적 중 PC가 반대편으로 넘어가 이동 방향이 급전환되면 잠깐 멈췄다가 따라간다 (QA: 0.5초 내외)
             // 바로 위/아래에서 x가 살짝 흔들리는 것까지 '반대편으로 넘어감'으로 치면 멈칫+뒤돌기를 반복한다
@@ -163,7 +178,7 @@ public class FlyingGerm : MonsterBase
                 return;
             }
 
-            rb.linearVelocity = toTarget.normalized * chaseSpeed;
+            rb.linearVelocity = Steer(toTarget.normalized * chaseSpeed + SeparationPush() * chaseSpeed, true);
             if (Mathf.Abs(dx) > faceDeadZone) FaceDirection(dx);
         }
         else
@@ -174,46 +189,25 @@ public class FlyingGerm : MonsterBase
         }
     }
 
-    bool hasWanderPoint;
-    Vector2 wanderOffset;   // PC 기준 배회 목적지 (PC가 움직이면 같이 따라간다)
-    float wanderTimer;
-
-    // n 안이면 바깥으로 물러나고, n~a 사이면 띠 안을 돌아다니거나(배회) 그 자리에 떠 있는다
-    void ChaseKeepingDistance(Vector2 toTarget, float dist)
+    // 돌진 중 지형에 부딪힘 — 돌진을 끊고 반대로 살짝 튕긴 뒤 잠깐 멈췄다가 행동 재개
+    void BounceOffTerrain(Vector2 normal)
     {
-        if (dist < keepDistanceRange)
-        {
-            hasWanderPoint = false;
-            Vector2 away = dist > 0.01f ? -toTarget / dist : Vector2.up;
-            rb.linearVelocity = away * chaseSpeed;
-            return;
-        }
+        StopAttack();
+        Vector2 back = normal.sqrMagnitude > 0.01f ? normal.normalized : -diveDir;
+        rb.linearVelocity = back * diveBounceSpeed;
+        knockbackTimer = diveBounceTime;                                   // 튕겨나는 동안은 AI가 속도를 덮어쓰지 않는다
+        actionPauseTimer = Mathf.Max(actionPauseTimer, diveBounceTime + diveBouncePause); // 그 뒤 정지
+    }
 
-        if (!wanderInBand)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-
-        wanderTimer -= Time.fixedDeltaTime;
-        Vector2 targetPos = target.position;
-        Vector2 dest = targetPos + wanderOffset;
-        if (!hasWanderPoint || wanderTimer <= 0f || Vector2.Distance(transform.position, dest) < 0.3f)
-        {
-            // 띠 안의 무작위 지점. 지금 있는 쪽 반원에서 고른다 — PC를 가로질러 반대편으로 넘어가면 부딪힌다
-            Vector2 side = -toTarget.normalized;
-            float angle = Random.Range(-75f, 75f);
-            Vector2 dir = (Vector2)(Quaternion.Euler(0f, 0f, angle) * side);
-            float outer = Mathf.Max(keepDistanceRange, wanderOuterRange);
-            wanderOffset = dir * Random.Range(keepDistanceRange, outer);
-            wanderTimer = wanderRetargetInterval;
-            hasWanderPoint = true;
-            dest = targetPos + wanderOffset;
-        }
-
-        Vector2 move = dest - (Vector2)transform.position;
-        float speed = wanderSpeed > 0f ? wanderSpeed : moveSpeed;
-        rb.linearVelocity = move.magnitude > 0.05f ? move.normalized * speed : Vector2.zero;
+    // 몸이 이미 지형에 닿아 있는 경우(캐스트가 못 잡는 시작 겹침) 대비 — 실제 충돌로도 끊는다
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!isDiving || !stopDiveOnTerrainHit || IsDead) return;
+        Collider2D c = collision.collider;
+        if (c == null || c.isTrigger) return;
+        if (c.GetComponentInParent<PlayerController>() != null || c.GetComponentInParent<MonsterBase>() != null) return;
+        Vector2 n = collision.contactCount > 0 ? collision.GetContact(0).normal : -diveDir;
+        BounceOffTerrain(n);
     }
 
     // 비행형은 중력이 없으므로 x/y 모두 원점 방향으로 복귀
@@ -226,7 +220,7 @@ public class FlyingGerm : MonsterBase
             rb.linearVelocity = Vector2.zero;
             return;
         }
-        rb.linearVelocity = toOrigin.normalized * chaseSpeed;
+        rb.linearVelocity = Steer(toOrigin.normalized * chaseSpeed, false);
         if (Mathf.Abs(toOrigin.x) > faceDeadZone) FaceDirection(toOrigin.x);
     }
 

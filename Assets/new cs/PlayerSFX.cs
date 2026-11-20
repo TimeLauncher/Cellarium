@@ -26,7 +26,17 @@ public class PlayerSFX : MonoBehaviour
     [Tooltip("이 속도보다 빠르게 떨어지다 땅에 닿을 때만 착지음을 낸다 (턱 하나 내려오는 정도는 무시)")]
     [SerializeField] private float landingMinFallSpeed = 4f;
 
+    // A12~A13 Fix '효과음 추가 공간 확보' — 클립만 넣으면 재생된다
+    [Header("분열")]
+    [Tooltip("분열 차지(Q 홀드) 중 재생. Q를 중간에 떼면 끊긴다")]
+    [SerializeField] private AudioClip fissionChargeSound;
+    [Tooltip("분열 차지가 끝나 분열체가 '생성'되는 순간 재생")]
+    [SerializeField] private AudioClip fissionSpawnSound;
+    [Tooltip("1·2·3·4(및 조종 전환 키)로 분열체 조종을 바꾼 직후 재생")]
+    [SerializeField] private AudioClip switchControlSound;
+
     private float footstepTimer;
+    private AudioSource chargeSource; // 차지음은 취소 시 끊어야 해서 전용 소스
 
     // 발소리 전용 소스. PlayOneShot은 멈출 수가 없어서, 걷다 멈추거나 턱을 오르내려 다시 땅을 밟을 때마다
     // 앞 발소리가 끝나기 전에 새 발소리가 겹쳐 쌓였다 (기획서 A12~A13 그 외 메모). 소스 하나로 Play/Stop 한다.
@@ -60,6 +70,40 @@ public class PlayerSFX : MonoBehaviour
     {
         if (audioSource != null && jumpSound != null)
             audioSource.PlayOneShot(jumpSound);
+    }
+
+    public void PlayFissionChargeSound()
+    {
+        if (audioSource == null || fissionChargeSound == null) return;
+        if (chargeSource == null)
+        {
+            chargeSource = gameObject.AddComponent<AudioSource>();
+            chargeSource.playOnAwake = false;
+            chargeSource.loop = false;
+        }
+        chargeSource.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+        chargeSource.volume = audioSource.volume;
+        chargeSource.spatialBlend = audioSource.spatialBlend;
+        chargeSource.mute = audioSource.mute;
+        chargeSource.clip = fissionChargeSound;
+        chargeSource.Play();
+    }
+
+    public void StopFissionChargeSound()
+    {
+        if (chargeSource != null && chargeSource.isPlaying) chargeSource.Stop();
+    }
+
+    public void PlayFissionSpawnSound()
+    {
+        if (audioSource != null && fissionSpawnSound != null)
+            audioSource.PlayOneShot(fissionSpawnSound);
+    }
+
+    public void PlaySwitchControlSound()
+    {
+        if (audioSource != null && switchControlSound != null)
+            audioSource.PlayOneShot(switchControlSound);
     }
 
     // 걷기 클립의 Animation Event에서도 직접 부를 수 있다.

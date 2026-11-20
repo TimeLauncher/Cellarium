@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -90,6 +90,9 @@ public class ErosionSpiderGerm : SpiderGerm
     // 기획서 A12~A13 (4): 지점까지 직선으로 날아가지 않고 바닥 → 벽 순서로 걸어간다
     [Tooltip("벽면 이동 때 바닥을 걸어서 벽 밑까지 가는 속도")]
     public float wallMoveWalkSpeed = 9f;
+    // 기획서 A12~A13 Fix (2): 벽면 이동이 전조 없이 바로 시작되던 문제 — 첫 이동 전 준비 시간 (이 시간에 모션 추가 예정)
+    [Tooltip("벽면 이동을 시작하기 전 제자리에서 준비하는 시간(초). 시작할 때 WallMove 트리거를 건다")]
+    [Min(0f)] public float wallMoveWindup = 0.8f;
     public float chainBurstWindup = 0.5f;
     public float chainBurstRecovery = 0f;
     public float chainPounceWindup = 0.5f;
@@ -101,19 +104,27 @@ public class ErosionSpiderGerm : SpiderGerm
     [Min(0f)] public float healDropEveryHpLost = 450f;
     [Tooltip("한 번에 떨구는 개수")]
     [Min(1)] public int healDropCount = 1;
-    [Tooltip("몸 중심에서 좌우로 이 거리 안의 바닥에 무작위로 떨어진다")]
-    [Min(0f)] public float healDropRadius = 6f;
-    [Tooltip("이 높이(타일)에서 떨어지기 시작한다")]
-    [Min(0f)] public float healDropFallHeight = 5f;
+    // 기획서 A12~A13 Fix (2): 하늘에서 떨어지던 것을 → 몸 중심에서 셀이 터져 나오듯 포물선으로 튀어나오게.
+    //   중력을 받아 바닥에 내려앉고, 벽·천장에 닿으면 튕겨서 벽 밖으로 나가지 않는다.
+    [Tooltip("튀어나가는 가로 속도 (최소~최대). 좌우는 무작위")]
+    public Vector2 healLaunchSideSpeed = new Vector2(2f, 6f);
+    [Tooltip("튀어오르는 세로 속도 (최소~최대)")]
+    public Vector2 healLaunchUpSpeed = new Vector2(7f, 11f);
+    [Tooltip("회복 오브젝트가 받는 중력 (클수록 빨리 떨어진다)")]
+    [Min(0.1f)] public float healLaunchGravity = 25f;
     [Tooltip("섭취하면 회복되는 양 (임시 오브젝트일 때만. 프리팹이면 프리팹의 HealCell 값)")]
     public float healDropAmount = 100f;
     [Tooltip("회복 오브젝트 프리팹 (HealCell 컴포넌트 필요, Monster 레이어). 비우면 초록 동그라미로 임시 생성")]
     public GameObject healDropPrefab;
 
-    [Header("처치 보상 - 다크셀 조각")]
-    [Tooltip("섭취하거나 시체가 사라질 때 셀과 함께 떨구는 다크셀 양. 0이면 안 떨군다")]
+    // 기획서 A12~A13 Fix (2): 처치 후 바로 섭취 가능 → 셀·다크셀 자동 획득이던 것을
+    //   사망 연출 → 사망 위치 중심에 '다크셀 조각' 생성(셀은 안 떨굼) → 조각은 섭취로만 획득 으로 바꿨다.
+    [Header("처치 - 사망 연출 / 다크셀 조각")]
+    [Tooltip("사망 연출 시간(초). 시작할 때 Death 트리거를 걸고, 끝나면 몸이 사라지며 다크셀 조각이 생긴다")]
+    [Min(0f)] public float deathDuration = 1.5f;
+    [Tooltip("다크셀 조각 하나로 얻는 다크셀 양. 0이면 조각을 만들지 않는다")]
     public int darkCellDropAmount = 1;
-    [Tooltip("다크셀 조각 모습. 비우면 기본 셀 덩어리를 보라색으로 물들여 쓴다")]
+    [Tooltip("다크셀 조각 프리팹 (없으면 DarkCellFragment·콜라이더를 자동으로 붙인다). 비우면 보라색 동그라미로 임시 생성")]
     public GameObject darkCellChunkPrefab;
 
     bool engaged;
@@ -167,8 +178,8 @@ public class ErosionSpiderGerm : SpiderGerm
         knockbackResistance = 0f;    // 준보스 — 대시에 밀리지 않는다
         maxLeashDistance = 0f;
         detectionRange = engageRange;
-        cellDropTotal = 100;
-        cellDropCount = 10;
+        cellDropTotal = 0;           // A12~A13 Fix: 셀은 떨구지 않는다 (다크셀 조각만)
+        cellDropCount = 1;
 
         slashRange = 3.5f;
         slashWindup = 0.7f;
@@ -194,12 +205,26 @@ public class ErosionSpiderGerm : SpiderGerm
         if (monster >= 0) gameObject.layer = monster;
     }
 
+    string FragmentKey => BossKey + ":fragment";
+
     protected override void Start()
     {
         base.Start();
         if (stayDefeated && WorldState.Has(WorldCategory.Event, BossKey))
+        {
+            // 잡아 놓고 조각을 안 먹은 채 씬을 나갔거나, 먹고 세이브 전에 죽었으면 조각만 다시 놓아 준다
+            if (darkCellDropAmount > 0 && !WorldState.Has(WorldCategory.Pickup, FragmentKey))
+            {
+                Vector2 at = GroundBelow(BodyCenter()) + Vector2.up * 0.5f;
+                SpawnDarkCellFragment(at, false);
+            }
             Destroy(gameObject);
+        }
     }
+
+    // 처치 후엔 섭취하지 않는다 — 사망 연출 뒤 다크셀 조각을 남기고 사라진다
+    public override bool IsConsumable => false;
+    protected override bool TintYellowWhenDead => false;
 
     protected override void Update()
     {
@@ -460,7 +485,11 @@ public class ErosionSpiderGerm : SpiderGerm
         Transform point = PickWallPoint();
         if (point == null) yield break;
 
+        // 첫 이동 전 준비 시간 (제자리 — 패턴 중이라 기어 다니지 않는다)
         Trigger("WallMove");
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        if (wallMoveWindup > 0f) yield return new WaitForSeconds(wallMoveWindup);
+
         moveMode = MoveMode.Airborne;
         if (rb != null) { rb.linearVelocity = Vector2.zero; rb.gravityScale = 0f; }
 
@@ -535,10 +564,7 @@ public class ErosionSpiderGerm : SpiderGerm
 
     void DropHealObject()
     {
-        Vector2 c = BodyCenter();
-        Vector2 ground = GroundBelow(new Vector2(c.x + Random.Range(-healDropRadius, healDropRadius), c.y + 1f));
-        Vector2 landAt = ground + Vector2.up * 0.5f;
-        Vector2 startAt = landAt + Vector2.up * healDropFallHeight;
+        Vector2 startAt = BodyCenter();
 
         GameObject go;
         if (healDropPrefab != null)
@@ -562,33 +588,42 @@ public class ErosionSpiderGerm : SpiderGerm
         }
 
         var heal = go.GetComponent<HealCell>();
-        if (heal != null) heal.DropTo(landAt);
+        if (heal != null)
+        {
+            float side = Random.value < 0.5f ? -1f : 1f;
+            float vx = side * Random.Range(healLaunchSideSpeed.x, Mathf.Max(healLaunchSideSpeed.x, healLaunchSideSpeed.y));
+            float vy = Random.Range(healLaunchUpSpeed.x, Mathf.Max(healLaunchUpSpeed.x, healLaunchUpSpeed.y));
+            heal.Launch(new Vector2(vx, vy), healLaunchGravity);
+        }
     }
 
     // ── 사망 / 보상 ──────────────────────────────────────────────
 
     protected override void OnDeath()
     {
-        base.OnDeath();
+        base.OnDeath(); // 거미균: 패턴 중단 + 바닥으로 떨어짐
         if (stayDefeated) WorldState.Record(WorldCategory.Event, BossKey);
+        Trigger("Death");
+        StartCoroutine(DeathRoutine());
     }
 
-    protected override void DropCells(Transform absorbTarget = null)
+    // 사망 연출 → 몸 중심에 다크셀 조각 → 사라짐
+    IEnumerator DeathRoutine()
     {
-        base.DropCells(absorbTarget);
-        if (darkCellDropAmount <= 0) return;
-
-        CellChunk chunk = CellChunk.Spawn(BodyCenter(), darkCellDropAmount, darkCellChunkPrefab, spr);
-        if (chunk == null) return;
-        chunk.isDarkCell = true;
-        if (darkCellChunkPrefab == null)
-            foreach (var sr in (chunk.popRoot != null ? chunk.popRoot : chunk.transform).GetComponentsInChildren<SpriteRenderer>(true))
-                sr.color = DarkCellTint;
-
-        chunk.pickupDelay = cellPickupDelay;
-        chunk.Launch(new Vector2(Random.Range(-cellPopSideSpeed, cellPopSideSpeed), cellPopUpSpeed));
-        if (absorbTarget != null) chunk.AttractTo(absorbTarget, cellAbsorbDelay);
+        if (deathDuration > 0f) yield return new WaitForSeconds(deathDuration);
+        if (darkCellDropAmount > 0) SpawnDarkCellFragment(BodyCenter(), true);
+        Destroy(gameObject);
     }
+
+    void SpawnDarkCellFragment(Vector2 at, bool fall)
+    {
+        var frag = DarkCellFragment.Create(at, darkCellDropAmount, darkCellChunkPrefab, spr, DarkCellTint, CircleSprite(),
+                                           stayDefeated ? FragmentKey : null);
+        if (fall) frag.FallToGround(); // 벽·천장에서 죽었으면 바닥까지 떨어진다
+    }
+
+    // 셀은 떨구지 않는다 (섭취·시체 소멸 경로가 없어 원래도 안 불리지만, 다른 경로로 불려도 안 나오게)
+    protected override void DropCells(Transform absorbTarget = null) { }
 
     protected override void OnDrawGizmosSelected()
     {

@@ -274,13 +274,23 @@ public class SpiderGerm : MonsterBase
         if (target != null)
         {
             float along = Vector2.Dot(target.position - transform.position, Tangent);
+
+            // PC와 거리 유지 (면을 따라가는 축으로만 — 지상형과 같은 1D)
+            if (KeepDistanceAlong(along, out float keepSpeed))
+            {
+                lastChaseDir = 0;
+                rb.linearVelocity = Tangent * (keepSpeed + Vector2.Dot(SeparationPush(), Tangent) * ChaseMoveSpeed);
+                FaceAlong(along >= 0f ? 1 : -1);
+                return;
+            }
+
             int dirAlong = along > 0.05f ? 1 : (along < -0.05f ? -1 : 0);
             if (dirAlong == 0 || UpdateTurnPause(dirAlong))
             {
                 rb.linearVelocity = Vector2.zero;
                 return;
             }
-            rb.linearVelocity = Tangent * dirAlong * ChaseMoveSpeed;
+            rb.linearVelocity = Tangent * (dirAlong * ChaseMoveSpeed + Vector2.Dot(SeparationPush(), Tangent) * ChaseMoveSpeed);
             FaceAlong(dirAlong);
         }
         else
@@ -288,6 +298,80 @@ public class SpiderGerm : MonsterBase
             lastChaseDir = 0;
             PatrolAlongSurface();
         }
+    }
+
+    // 면을 따라가는 축에서의 거리 유지. 범위 안이면 true + 접선 속도(+면 Tangent 방향)
+    protected bool KeepDistanceAlong(float along, out float speedAlong)
+    {
+        speedAlong = 0f;
+        if (!keepDistance) return false;
+        float a = Mathf.Abs(along);
+        float outer = Mathf.Max(keepDistanceRange, wanderInBand ? wanderOuterRange : keepDistanceRange);
+        if (a >= outer) return false;
+        if (a < keepDistanceRange) speedAlong = (along >= 0f ? -1f : 1f) * ChaseMoveSpeed; // 물러난다
+        // n~a 사이는 그 자리에서 기다린다 (면 위 배회는 실험 기능이라 비행·지상형만)
+        return true;
+    }
+
+    // ── PC 벽 압박 시 후퇴: 뒤로 점프 (기획서 '거미균 등은 해당 패턴(이동 관련 행동)을 후방으로') ──
+
+    protected override void StartRetreat()
+    {
+        // 바닥에 서 있을 때만. 벽·천장이거나 패턴 중이면 이번엔 넘긴다(쿨타임은 돌려 반복 판정을 막는다)
+        if (patternRoutine != null || surfaceNormal.y < 0.7f || target == null)
+        {
+            retreatCooldownTimer = 0.5f;
+            return;
+        }
+        float back = target.position.x >= transform.position.x ? -1f : 1f;
+        if (!TryFindRetreatLanding(back, out Vector2 land))
+        {
+            retreatCooldownTimer = retreatCooldown; // 뒤가 막혔거나 낭떠러지 — 무리하게 뛰지 않는다
+            return;
+        }
+        base.StartRetreat();
+        StartPattern(RetreatJumpPattern(land));
+    }
+
+    // 뒤쪽 retreatDistance 지점 바닥. 가는 길에 벽이 있으면 그 앞까지만, 바닥이 없으면(낭떠러지) 실패
+    bool TryFindRetreatLanding(float back, out Vector2 land)
+    {
+        land = default;
+        Vector2 from = BodyCenter();
+        float dist = Mathf.Max(0.5f, retreatDistance - Mathf.Abs(target.position.x - transform.position.x));
+        float half = bodyCollider != null ? bodyCollider.bounds.extents.x : 0.5f;
+        if (CastSurface(from, new Vector2(back, 0f), dist + half, out RaycastHit2D wall))
+            dist = wall.distance - half - 0.1f;
+        if (dist < 0.5f) return false;
+
+        Vector2 probe = new Vector2(transform.position.x + back * dist, from.y);
+        if (!CastSurface(probe + Vector2.up * 0.5f, Vector2.down, 3f + bodyHalfThickness, out RaycastHit2D ground)) return false;
+        if (ground.normal.y < 0.7f) return false;
+        land = ground.point + Vector2.up * SurfaceGap;
+        return true;
+    }
+
+    IEnumerator RetreatJumpPattern(Vector2 land)
+    {
+        FaceTarget(); // PC를 본 채로 뒤로 뛴다
+        Trigger("Retreat");
+        moveMode = MoveMode.Airborne;
+        if (rb != null) { rb.linearVelocity = Vector2.zero; rb.gravityScale = 0f; }
+
+        Vector2 start = transform.position;
+        float airTime = Mathf.Max(0.05f, pounceAirTime);
+        float t = 0f;
+        while (t < airTime)
+        {
+            t += Time.fixedDeltaTime;
+            float k = Mathf.Clamp01(t / airTime);
+            transform.position = Vector2.Lerp(start, land, k) + Vector2.up * (Mathf.Sin(k * Mathf.PI) * pounceHeight * 0.5f);
+            yield return new WaitForFixedUpdate();
+        }
+        transform.position = land;
+        moveMode = MoveMode.Crawl;
+        EndRetreat();
+        yield return new WaitForSeconds(0.2f);
     }
 
     // 면을 따라 기어가는 방향(+1/-1)을 화면 좌우로 바꿔서 바라본다. 바닥이 아니면 Tangent의 x 성분 기준

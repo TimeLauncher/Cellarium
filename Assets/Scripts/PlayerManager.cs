@@ -91,6 +91,7 @@ public class PlayerManager : MonoBehaviour
         // 분열체 조종 전환(숫자키)/분열 회수(R)도 다크셀 잔재로 능력을 해금하기 전까진 잠긴다
         if (!fissionUnlocked) return;
 
+        PlayerController before = currentPlayer;
         if (Input.GetKeyDown(KeyCode.Alpha1)) SwitchControl(0);
         if (Input.GetKeyDown(KeyCode.Alpha2)) SwitchControl(1);
         if (Input.GetKeyDown(KeyCode.Alpha3)) SwitchControl(2);
@@ -98,6 +99,13 @@ public class PlayerManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R)) RecallAllClones();
 
         if (Input.GetKeyDown(cycleControlKey)) CycleControl();
+
+        // A12~A13 Fix: 조종 전환 키 입력 직후 전환음 (실제로 대상이 바뀐 경우만)
+        if (currentPlayer != null && currentPlayer != before && !Input.GetKeyDown(KeyCode.R))
+        {
+            PlayerSFX sfx = currentPlayer.GetComponent<PlayerSFX>();
+            if (sfx != null) sfx.PlaySwitchControlSound();
+        }
     }
 
     // 원버튼 조종 전환 (기타 메모 '분열체 조종 조작 편의성 추가')

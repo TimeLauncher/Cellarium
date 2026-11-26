@@ -91,6 +91,7 @@ public class RespawnManager : MonoBehaviour
         pendingRespawn = false;
         respawnUsedDefault = false;
         RespawnInProgress = false;
+        carriedCells = -1;
     }
 
     // DefaultRespawnPoint 마커가 Awake에서 호출 — 세이브 없을 때 돌아갈 지점 등록
@@ -117,7 +118,7 @@ public class RespawnManager : MonoBehaviour
         // ★ 반드시 LoadScene 이전. 새 씬 오브젝트의 Awake가 sceneLoaded 콜백보다 먼저 돌기 때문에,
         //   로드 후에 정리하면 문·코인이 낡은 상태를 읽고 시작한다.
         if (WorldState.Instance != null)
-            WorldState.Instance.ApplyRespawnPolicy();
+            WorldState.Instance.ApplyRespawnPolicy(keepPickups: carriedCells >= 0); // 셀을 들고 부활하면 셀 덩어리도 먹은 그대로 (셀 복사 방지)
 
         string scene;
         if (hasCheckpoint)
@@ -161,6 +162,11 @@ public class RespawnManager : MonoBehaviour
             // 능력을 영영 못 얻는 소프트락이 된다. 잔재가 사라진 상태면 해금도 유지한다.
             m.fissionUnlocked = savedFissionUnlocked || WorldState.AnyDarkCellConsumed();
         }
+
+        // 사망 셀 덩어리를 떨구고 남은 셀 (세이브가 없어 기본 지점으로 부활해도 적용)
+        if (m != null && carriedCells >= 0)
+            m.cellCurrency = carriedCells;
+        carriedCells = -1;
 
         // 플레이어 위치는 등록(Start)이 끝난 뒤 한 프레임 후 적용
         StartCoroutine(ApplyPositionAfterLoad());

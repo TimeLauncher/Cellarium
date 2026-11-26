@@ -26,7 +26,21 @@ public class PlayerSFX : MonoBehaviour
     [Tooltip("이 속도보다 빠르게 떨어지다 땅에 닿을 때만 착지음을 낸다 (턱 하나 내려오는 정도는 무시)")]
     [SerializeField] private float landingMinFallSpeed = 4f;
 
+    // A12~A13 Fix '효과음 추가 공간 확보' — 클립만 넣으면 재생된다
+    [Header("분열")]
+    [Tooltip("분열 차지(Q 홀드) 중 재생. Q를 중간에 떼면 끊긴다")]
+    [SerializeField] private AudioClip fissionChargeSound;
+    [Tooltip("분열 차지가 끝나 분열체가 '생성'되는 순간 재생")]
+    [SerializeField] private AudioClip fissionSpawnSound;
+    [Tooltip("1·2·3·4(및 조종 전환 키)로 분열체 조종을 바꾼 직후 재생")]
+    [SerializeField] private AudioClip switchControlSound;
+
     private float footstepTimer;
+    private AudioSource chargeSource; // 차지음은 취소 시 끊어야 해서 전용 소스
+
+    // 발소리 전용 소스. PlayOneShot은 멈출 수가 없어서, 걷다 멈추거나 턱을 오르내려 다시 땅을 밟을 때마다
+    // 앞 발소리가 끝나기 전에 새 발소리가 겹쳐 쌓였다 (기획서 A12~A13 그 외 메모). 소스 하나로 Play/Stop 한다.
+    private AudioSource footstepSource;
 
     public void PlayDashSound()
     {
@@ -58,25 +72,89 @@ public class PlayerSFX : MonoBehaviour
             audioSource.PlayOneShot(jumpSound);
     }
 
-    // 걷기 클립의 Animation Event에서도 직접 부를 수 있다
+    public void PlayFissionChargeSound()
+    {
+        if (audioSource == null || fissionChargeSound == null) return;
+        if (chargeSource == null)
+        {
+            chargeSource = gameObject.AddComponent<AudioSource>();
+            chargeSource.playOnAwake = false;
+            chargeSource.loop = false;
+        }
+        chargeSource.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+        chargeSource.volume = audioSource.volume;
+        chargeSource.spatialBlend = audioSource.spatialBlend;
+        chargeSource.mute = audioSource.mute;
+        chargeSource.clip = fissionChargeSound;
+        chargeSource.Play();
+    }
+
+    public void StopFissionChargeSound()
+    {
+        if (chargeSource != null && chargeSource.isPlaying) chargeSource.Stop();
+    }
+
+    public void PlayFissionSpawnSound()
+    {
+        if (audioSource != null && fissionSpawnSound != null)
+            audioSource.PlayOneShot(fissionSpawnSound);
+    }
+
+    public void PlaySwitchControlSound()
+    {
+        if (audioSource != null && switchControlSound != null)
+            audioSource.PlayOneShot(switchControlSound);
+    }
+
+    // 걷기 클립의 Animation Event에서도 직접 부를 수 있다.
+    // 새 발소리는 이전 발소리를 끊고 시작한다 (겹쳐 쌓이지 않음)
     public void PlayMoveSound()
     {
         if (audioSource == null || moveSound == null) return;
 
-        // PlayOneShot은 AudioSource의 pitch를 따르므로 잠깐 바꿨다가 되돌린다
-        float basePitch = audioSource.pitch;
+        AudioSource src = GetFootstepSource();
+        src.clip = moveSound;
+        src.pitch = audioSource.pitch;
         if (footstepPitchVariance > 0f)
-            audioSource.pitch = basePitch * (1f + Random.Range(-footstepPitchVariance, footstepPitchVariance));
-        audioSource.PlayOneShot(moveSound);
-        audioSource.pitch = basePitch;
+            src.pitch *= 1f + Random.Range(-footstepPitchVariance, footstepPitchVariance);
+        src.Play();
+    }
+
+    // 걷기를 멈추거나 다른 행동(점프·대시 등)을 하면 즉시 발소리를 끊는다
+    public void StopMoveSound()
+    {
+        if (footstepSource != null && footstepSource.isPlaying) footstepSource.Stop();
+    }
+
+    // 원래 소스의 볼륨·믹서 출력·3D 설정을 그대로 따라가는 발소리 전용 소스
+    AudioSource GetFootstepSource()
+    {
+        if (footstepSource == null)
+        {
+            footstepSource = gameObject.AddComponent<AudioSource>();
+            footstepSource.playOnAwake = false;
+            footstepSource.loop = false;
+        }
+        footstepSource.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+        footstepSource.volume = audioSource.volume;
+        footstepSource.spatialBlend = audioSource.spatialBlend;
+        footstepSource.priority = audioSource.priority;
+        footstepSource.mute = audioSource.mute;
+        return footstepSource;
     }
 
     // PlayerController가 매 프레임 호출 - 땅 위에서 걷는 동안 footstepInterval마다 발소리
     public void TickFootsteps(bool walking)
     {
-        if (!walking || footstepInterval <= 0f)
+        if (!walking)
         {
+            StopMoveSound();
             footstepTimer = 0f; // 다시 걷기 시작하면 첫 걸음 소리가 바로 나게
+            return;
+        }
+        if (footstepInterval <= 0f)
+        {
+            footstepTimer = 0f; // 애니메이션 이벤트로 재생하는 경우 — 멈출 때 끊는 것만 한다
             return;
         }
 

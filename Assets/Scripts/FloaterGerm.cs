@@ -202,6 +202,21 @@ public class FloaterGerm : MonsterBase
             return;
         }
 
+        if (isRetreating)
+        {
+            RetreatFlying();
+            return;
+        }
+
+        // 기획서 A12~A13 Fix: 거리 유지 공통화 (기본은 꺼짐 — 켜면 교전 거리 안에서도 PC와 n 거리를 둔다)
+        if (KeepDistance2D(ChaseMoveSpeed, out Vector2 keepVel))
+        {
+            lastChaseDir = 0;
+            rb.linearVelocity = Steer(keepVel + SeparationPush() * ChaseMoveSpeed, false);
+            FaceDirection(target.position.x - transform.position.x);
+            return;
+        }
+
         if (
             target != null &&
             Vector2.Distance(transform.position, target.position) > engageRange
@@ -210,12 +225,23 @@ public class FloaterGerm : MonsterBase
             Vector2 dir =
                 ((Vector2)(target.position - transform.position)).normalized;
 
-            rb.linearVelocity = dir * moveSpeed;
+            // 이동 방향이 좌우로 바뀌면 Turn Pause만큼 멈춘다 (전 몬스터 공통)
+            float dx = target.position.x - transform.position.x;
+            if (UpdateTurnPause(dx > 0.3f ? 1 : (dx < -0.3f ? -1 : 0)))
+            {
+                rb.linearVelocity = Vector2.zero;
+                FaceDirection(dx);
+                return;
+            }
+
+            rb.linearVelocity = Steer(dir * ChaseMoveSpeed + SeparationPush() * ChaseMoveSpeed, true);
             FaceDirection(dir.x);
             return;
         }
 
-        rb.linearVelocity = Vector2.zero;
+        lastChaseDir = 0;
+        // 교전 거리 안에서 제자리 — 다른 몬스터와 겹쳐 있으면 살짝 비켜 선다
+        rb.linearVelocity = target != null ? Steer(SeparationPush() * ChaseMoveSpeed, false) : Vector2.zero;
 
     }
 

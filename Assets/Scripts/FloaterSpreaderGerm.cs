@@ -65,7 +65,8 @@ public class FloaterSpreaderGerm : FloaterGerm
             {
                 float angle = i * angleStep * Mathf.Deg2Rad;
                 Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * spawnSpacing;
-                Instantiate(floaterGermPrefab, (Vector2)transform.position + offset, Quaternion.identity);
+                // 웨이브가 자식까지 세도록 SpawnChildMonster로 만든다 (기획서 A12~A13 Fix: 부유산포균 사망으로 웨이브가 조기 종료되던 문제)
+                SpawnChildMonster(floaterGermPrefab, (Vector2)transform.position + offset);
             }
         }
 

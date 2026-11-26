@@ -2893,7 +2893,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1397265806897156351}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1aa08ab6e0800fa44ae55d278d1423e3, type: 3}
   m_Name: 
@@ -2903,7 +2903,7 @@ MonoBehaviour:
   m_Vertical: 1
   m_MovementType: 2
   m_Elasticity: 0.1
-  m_Inertia: 1
+  m_Inertia: 0
   m_DecelerationRate: 0.135
   m_ScrollSensitivity: 0
   m_Viewport: {fileID: 4224083864500280323}
@@ -4499,7 +4499,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2636455313256703605
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8700,6 +8700,7 @@ GameObject:
   - component: {fileID: 2247901386916367541}
   - component: {fileID: 8733605588345079432}
   - component: {fileID: 262264641778701096}
+  - component: {fileID: 3154715046305098122}
   m_Layer: 5
   m_Name: MapManager
   m_TagString: Untagged
@@ -8741,9 +8742,11 @@ MonoBehaviour:
   content: {fileID: 1123300135707976630}
   viewport: {fileID: 4224083864500280323}
   playerMarker: {fileID: 1015186770674757786}
+  positionTracker: {fileID: 262264641778701096}
   zoomSpeed: 0.15
   minZoom: 1
   maxZoom: 3
+  initialZoom: 1
   moveSpeed: 500
 --- !u!114 &262264641778701096
 MonoBehaviour:
@@ -8760,6 +8763,19 @@ MonoBehaviour:
   content: {fileID: 1123300135707976630}
   playerMarker: {fileID: 1015186770674757786}
   sceneChangeFogDelay: 1
+--- !u!114 &3154715046305098122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6150988333620456713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30be13c22a111fc4980118741c90c4b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapIconManager
+  content: {fileID: 1123300135707976630}
 --- !u!1 &6239276771589348607
 GameObject:
   m_ObjectHideFlags: 0

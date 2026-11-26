@@ -196,6 +196,8 @@ public class MapPositionTracker : MonoBehaviour
 
                 playerMarker.localRotation =
                     Quaternion.identity;
+                // 플레이어 마커를 가장 위에 표시
+                playerMarker.SetAsLastSibling();
 
                 if (currentArea.Fog != null)
                 {
@@ -250,7 +252,7 @@ public class MapPositionTracker : MonoBehaviour
     // Player Marker 갱신
     // =========================
 
-    private void UpdatePlayerMarker()
+    public void UpdatePlayerMarker()
     {
         if (player == null ||
             playerMarker == null ||

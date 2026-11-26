@@ -496,6 +496,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -775,7 +777,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
   targetCamera: {fileID: 577478685}
-  parallaxFactor: 0
+  parallaxFactorX: 0
+  parallaxFactorY: 0
+  parallaxYMigrated: 1
   followX: 1
   followY: 1
   centerOnCamera: 1
@@ -1220,6 +1224,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -6501,6 +6507,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -6912,6 +6920,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -12056,6 +12066,7 @@ GameObject:
   - component: {fileID: 395257694}
   - component: {fileID: 395257693}
   - component: {fileID: 395257692}
+  - component: {fileID: 395257696}
   m_Layer: 0
   m_Name: OBJ_SavePoint
   m_TagString: Untagged
@@ -12082,8 +12093,9 @@ MonoBehaviour:
   hintShowRange: 3
   hintOffset: {x: 0, y: 3, z: 0}
   hintScale: 0.5
-  hideHintAfterActivate: 1
+  hideHintAfterActivate: 0
   persistentId: A01_SavePoint_01
+  respawnMonstersOnSave: 1
 --- !u!61 &395257693
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -12204,6 +12216,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 512909517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &395257696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395257691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df72fc65892d2a54e80cb5489059f3ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapIconTarget
+  iconType: 0
+  iconSprite: {fileID: -5342488822600831433, guid: c20353b6d212adc46853a704e394ca5d, type: 3}
+  worldOffset: {x: 0, y: 0}
+  iconSize: {x: 40, y: 40}
 --- !u!1 &422532066
 GameObject:
   m_ObjectHideFlags: 0
@@ -12273,6 +12301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CellChunk
   cellAmount: 50
+  isDarkCell: 0
   persistentId: 
   pickupDelay: 0
   popGravity: 14
@@ -12280,6 +12309,9 @@ MonoBehaviour:
   popBlockMask:
     serializedVersion: 2
     m_Bits: 0
+  attractStartSpeed: 4
+  attractAcceleration: 40
+  attractArriveDistance: 0.3
 --- !u!58 &422532070
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -46925,6 +46957,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -47130,6 +47164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CellChunk
   cellAmount: 200
+  isDarkCell: 0
   persistentId: 
   pickupDelay: 0
   popGravity: 14
@@ -47137,6 +47172,9 @@ MonoBehaviour:
   popBlockMask:
     serializedVersion: 2
     m_Bits: 0
+  attractStartSpeed: 4
+  attractAcceleration: 40
+  attractArriveDistance: 0.3
 --- !u!58 &565272077
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -53427,6 +53465,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -58668,6 +58708,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -58969,6 +59011,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -59434,6 +59478,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -115180,6 +115226,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -115192,6 +115240,7 @@ MonoBehaviour:
   rotateOnDive: 1
   diveRotationMaxAngle: 70
   diveVisualRoot: {fileID: 0}
+  faceDeadZone: 0.3
 --- !u!61 &1492353074
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -116461,6 +116510,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 
@@ -121624,6 +121675,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CellChunk
   cellAmount: 50
+  isDarkCell: 0
   persistentId: 
   pickupDelay: 0
   popGravity: 14
@@ -121631,6 +121683,9 @@ MonoBehaviour:
   popBlockMask:
     serializedVersion: 2
     m_Bits: 0
+  attractStartSpeed: 4
+  attractAcceleration: 40
+  attractArriveDistance: 0.3
 --- !u!58 &1822779094
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -122003,6 +122058,8 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
   actionStartDelay: 0
   persistDeath: 1
   persistentId: 

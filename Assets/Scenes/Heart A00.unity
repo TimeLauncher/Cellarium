@@ -840,6 +840,7 @@ GameObject:
   - component: {fileID: 794923065}
   - component: {fileID: 794923064}
   - component: {fileID: 794923063}
+  - component: {fileID: 794923067}
   m_Layer: 0
   m_Name: OBJ_LymphGate
   m_TagString: Untagged
@@ -980,6 +981,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1785171960}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &794923067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 794923062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df72fc65892d2a54e80cb5489059f3ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapIconTarget
+  iconType: 1
+  iconSprite: {fileID: -5828474959326346466, guid: 8ea6f17eeb38baa4490ed03c98bbab49, type: 3}
+  worldOffset: {x: 0, y: 0}
+  iconSize: {x: 40, y: 40}
 --- !u!1 &806787778
 GameObject:
   m_ObjectHideFlags: 0

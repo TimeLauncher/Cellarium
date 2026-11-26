@@ -69,4 +69,36 @@ public class MapFogSaveManager : MonoBehaviour
 
         Debug.Log("[MapFogSaveManager] 지도 포그 복원 완료");
     }
+    public int GetTotalExplorationProgress()
+    {
+        if (mapContent == null)
+            return 0;
+
+        MapArea[] areas =
+            mapContent.GetComponentsInChildren<MapArea>(true);
+
+        float totalRate = 0f;
+        int areaCount = 0;
+
+        foreach (MapArea area in areas)
+        {
+            if (area.Fog == null ||
+                string.IsNullOrEmpty(area.SceneName))
+                continue;
+
+            totalRate += area.Fog.GetExplorationRate();
+            areaCount++;
+        }
+
+        if (areaCount == 0)
+            return 0;
+
+        float progress = totalRate / areaCount * 100f;
+
+        return Mathf.Clamp(
+            Mathf.FloorToInt(progress),
+            0,
+            100
+        );
+    }
 }

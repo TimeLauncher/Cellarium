@@ -115,64 +115,23 @@ public class SavePoint : MonoBehaviour
         if (RespawnManager.Instance != null)
             RespawnManager.Instance.SaveCheckpoint(transform.position);
         // 실제 세이브 파일 저장
+
+        // 실제 세이브 파일 저장
         if (SaveManager.Instance != null &&
-    SaveManager.Instance.CurrentData != null)
+            SaveManager.Instance.CurrentData != null)
         {
             SaveData data = SaveManager.Instance.CurrentData;
 
-            // 저장 위치
+            // 세이브 포인트에서만 저장 위치 갱신
             data.sceneName = gameObject.scene.name;
             data.savePointID = id;
 
-            // 플레이어 진행 데이터
-            if (PlayerManager.Instance != null)
-            {
-                data.cellCurrency =
-                    PlayerManager.Instance.cellCurrency;
-
-                data.darkCellCurrency =
-                    PlayerManager.Instance.darkCellCurrency;
-
-                data.maxFissionCount =
-                    PlayerManager.Instance.maxFissionCount;
-
-                data.fissionUnlocked =
-                    PlayerManager.Instance.fissionUnlocked;
-            }
-
-            if (WorldState.Instance != null)
-            {
-                data.worldStates =
-                    WorldState.Instance.ExportToSaveData();
-            }
-
-            MapFogSaveManager fogManager =
-                MapFogSaveManager.Instance;
-
-            if (fogManager == null)
-            {
-                fogManager = FindFirstObjectByType<MapFogSaveManager>(
-                    FindObjectsInactive.Include
-                );
-            }
-
-            if (fogManager != null)
-            {
-                data.mapFogData = fogManager.ExportAllFog();
-            }
-            else
-            {
-                Debug.LogWarning("[SavePoint] MapFogSaveManager를 찾지 못했습니다.");
-            }
-
-            SaveManager.Instance.SaveGame();
-
-            Debug.Log(
-                $"[SavePoint] 게임 저장 완료 - Scene: {data.sceneName}, Point: {data.savePointID}"
-            );
+            // 플레이어 진행 상태 저장
+            SaveManager.Instance.SaveCurrentProgress();
         }
 
-       
+
+
 
         if (PlayerManager.Instance != null)
         {

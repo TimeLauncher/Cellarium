@@ -1,7 +1,7 @@
 
 using UnityEngine;
 using TMPro;
-
+using UnityEngine.UI;
 public class SaveSlotUI : MonoBehaviour
 {
     [Header("Slot Settings")]
@@ -19,20 +19,29 @@ public class SaveSlotUI : MonoBehaviour
     [Header("Slot Objects")]
     [SerializeField] private GameObject savedSlotObject;
     [SerializeField] private GameObject emptySlotObject;
+    [Header("분열체 아이콘")]
+    [SerializeField] private Image[] fissionIcons;
 
-    private void OnEnable()
+    private void Start()
     {
         RefreshUI();
     }
 
     public void RefreshUI()
     {
+        Debug.Log($"[SaveSlotUI] 슬롯 {slotIndex} 확인 시작");
+
         if (SaveManager.Instance == null)
+        {
+            Debug.LogError("[SaveSlotUI] SaveManager가 없습니다.");
             return;
+        }
 
         SaveData data = SaveManager.Instance.GetSaveData(slotIndex);
 
         bool hasSave = data != null;
+
+        Debug.Log($"[SaveSlotUI] 슬롯 {slotIndex} 저장 데이터 존재: {hasSave}");
 
         if (savedSlotObject != null)
             savedSlotObject.SetActive(hasSave);
@@ -44,7 +53,7 @@ public class SaveSlotUI : MonoBehaviour
             return;
 
         if (sceneNameText != null)
-            sceneNameText.text = data.sceneName;
+            sceneNameText.text = GetRegionName(data.sceneName);
 
         if (progressText != null)
             progressText.text = $"{data.progress}%";
@@ -57,6 +66,8 @@ public class SaveSlotUI : MonoBehaviour
 
         if (fissionCountText != null)
             fissionCountText.text = data.maxFissionCount.ToString();
+       
+        UpdateFissionIcons(data);
 
         if (playTimeText != null)
         {
@@ -71,5 +82,41 @@ public class SaveSlotUI : MonoBehaviour
 
         if (lastSaveTimeText != null)
             lastSaveTimeText.text = data.lastSaveTime;
+    }
+    private void UpdateFissionIcons(SaveData data)
+    {
+        int count = data.fissionUnlocked
+            ? data.maxFissionCount
+            : 0;
+
+        for (int i = 0; i < fissionIcons.Length; i++)
+        {
+            if (fissionIcons[i] != null)
+            {
+                fissionIcons[i].gameObject.SetActive(i < count);
+            }
+        }
+    }
+    private string GetRegionName(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName))
+            return "알 수 없는 지역";
+
+        if (sceneName == "Heart A00")
+            return "어둠의 안식처";
+
+        if (sceneName.StartsWith("Heart A"))
+        {
+            string areaNumber =
+                sceneName.Substring("Heart A".Length);
+
+            if (int.TryParse(areaNumber, out int number))
+            {
+                if (number >= 1 && number <= 13)
+                    return "심장";
+            }
+        }
+
+        return sceneName;
     }
 }

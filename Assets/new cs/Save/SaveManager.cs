@@ -195,4 +195,75 @@ public class SaveManager : MonoBehaviour
 
         Debug.Log($"[SaveManager] 세이브 삭제 - Slot {slotIndex}");
     }
+
+    public bool SaveCurrentProgress()
+    {
+        // 저장 가능한 상태인지 확인
+        if (CurrentData == null || SelectedSlot < 0)
+            return false;
+
+        string sceneName =
+            UnityEngine.SceneManagement.SceneManager
+            .GetActiveScene().name;
+
+        // 게임 플레이 씬에서만 저장
+        if (!sceneName.StartsWith("Heart A"))
+            return false;
+
+        PlayerManager pm = PlayerManager.Instance;
+
+        if (pm == null || pm.allPlayers.Count == 0 ||
+            pm.allPlayers[0] == null)
+            return false;
+
+        // 플레이어 진행 데이터
+        CurrentData.cellCurrency = pm.cellCurrency;
+        CurrentData.darkCellCurrency = pm.darkCellCurrency;
+        CurrentData.maxFissionCount = pm.maxFissionCount;
+        CurrentData.fissionUnlocked = pm.fissionUnlocked;
+
+        // 월드 상태 저장
+        if (WorldState.Instance != null)
+        {
+            CurrentData.worldStates =
+                WorldState.Instance.ExportToSaveData();
+        }
+
+        // 지도 포그 저장
+        MapFogSaveManager fogManager =
+            MapFogSaveManager.Instance;
+
+        if (fogManager == null)
+        {
+            fogManager =
+                FindFirstObjectByType<MapFogSaveManager>(
+                    FindObjectsInactive.Include
+                );
+        }
+
+        if (fogManager != null)
+        {
+            CurrentData.mapFogData =
+                fogManager.ExportAllFog();
+
+            CurrentData.progress =
+                fogManager.GetTotalExplorationProgress();
+
+            Debug.Log(
+                $"[SaveManager] 전체 탐험률: {CurrentData.progress}%"
+            );
+        }
+
+        // 기존 JSON 저장 함수 사용
+        SaveGame();
+
+        Debug.Log(
+            $"[SaveManager] 진행 상태 저장 완료 - " +
+            $"복귀 위치: {CurrentData.sceneName}, " +
+            $"Point: {CurrentData.savePointID}"
+        );
+
+        return true;
+    }
+
 }

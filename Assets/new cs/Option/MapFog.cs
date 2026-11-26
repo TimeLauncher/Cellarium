@@ -339,5 +339,21 @@ public class MapFog : MonoBehaviour
             );
         }
     }
+    public float GetExplorationRate()
+    {
+        InitializeFog();
+
+        if (pixels == null || pixels.Length == 0)
+            return 0f;
+
+        double revealedAmount = 0;
+
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            revealedAmount += 1.0 - (pixels[i].a / 255.0);
+        }
+
+        return (float)(revealedAmount / pixels.Length);
+    }
 
 }

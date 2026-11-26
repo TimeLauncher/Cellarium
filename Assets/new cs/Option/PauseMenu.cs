@@ -200,8 +200,57 @@ public class PauseMenu : MonoBehaviour
             optionPanel.SetActive(true);
     }
 
+    public void ReturnToTitle()
+    {
+        // 타이틀 이동 전 자동 저장
+        try
+        {
+            if (SaveManager.Instance == null ||
+                !SaveManager.Instance.SaveCurrentProgress())
+            {
+                Debug.LogWarning("[PauseMenu] 자동 저장 실패");
+                return;
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[PauseMenu] 저장 실패: {e.Message}");
+            return;
+        }
+
+        Time.timeScale = 1f;
+        IsPaused = false;
+        IsMapOpen = false;
+
+        Debug.Log("[PauseMenu] 자동 저장 후 타이틀 이동");
+
+        SceneLoader.LoadScene("maintitle");
+    }
     public void ConfirmQuit()
     {
+        // 게임 종료 전 자동 저장
+        if (SaveManager.Instance != null)
+        {
+            try
+            {
+                if (!SaveManager.Instance.SaveCurrentProgress())
+                {
+                    Debug.LogWarning("[PauseMenu] 자동 저장 실패");
+                    return;
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[PauseMenu] 저장 실패: {e.Message}");
+                return;
+            }
+        }
+        else
+        {
+            Debug.LogError("[PauseMenu] SaveManager가 없습니다.");
+            return;
+        }
+
         Time.timeScale = 1f;
         IsPaused = false;
 
@@ -210,9 +259,10 @@ public class PauseMenu : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
-        Application.Quit();
+    Application.Quit();
 #endif
     }
+
 
     private void OnDestroy()
     {

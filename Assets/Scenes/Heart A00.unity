@@ -1473,6 +1473,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 237205179}
   m_CullTransparentMesh: 1
+--- !u!1 &260945504
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260945506}
+  - component: {fileID: 260945505}
+  m_Layer: 0
+  m_Name: GameStartPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &260945505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 260945504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4110c87e90d97479a70e9220ca8122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameStartPoint
+  firstSceneName: Heart A00
+--- !u!4 &260945506
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 260945504}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.94, y: 23.11, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &264243582
 GameObject:
   m_ObjectHideFlags: 0
@@ -7743,9 +7788,9 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
+    oldSize: {x: 1.26, y: 1.388}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
@@ -7835,6 +7880,10 @@ MonoBehaviour:
   dashInvincibleTime: 0.2
   dashKnockbackControlLock: 0.12
   dashRecoverTime: 0.08
+  dashAttackCollider: {fileID: 0}
+  autoCreateDashAttackCollider: 1
+  dashAttackColliderSize: {x: 1.2, y: 1.1}
+  dashAttackColliderOffset: {x: 0.55, y: 0}
   dashHitStopTime: 0.06
   groundDashConsumesAirDash: 1
   rotateOnDash: 1
@@ -7854,6 +7903,7 @@ MonoBehaviour:
   playerPrefab: {fileID: 1181797107}
   fissionMotionLock: 0.5
   fissionHoldDuration: 0.6
+  fissionFailState: 
   cloneScaleRatio: 0.75
   fissionSpawnMargin: 0.15
   cloneAnimatorController: {fileID: 9100000, guid: f50eddeee2fe6a440b8456713bee1ff6, type: 2}
@@ -7910,6 +7960,16 @@ MonoBehaviour:
     inheritSortingFromTarget: 1
     sortingOrderOffset: 5
     enabled: 1
+  dashEffect:
+    enabled: 1
+    afterimages: 1
+    afterimageInterval: 0.03
+    afterimageLifetime: 0.2
+    afterimageColor: {r: 0.6, g: 0.9, b: 1, a: 0.55}
+    prefab: {fileID: 0}
+    rotateToDashDirection: 1
+    scale: 1
+    lifetime: 0.3
   thrownTimer: 0
 --- !u!95 &1181797111
 Animator:
@@ -8072,6 +8132,9 @@ MonoBehaviour:
   footstepPitchVariance: 0.08
   landingSound: {fileID: 0}
   landingMinFallSpeed: 4
+  fissionChargeSound: {fileID: 0}
+  fissionSpawnSound: {fileID: 0}
+  switchControlSound: {fileID: 0}
 --- !u!1 &1188731633
 GameObject:
   m_ObjectHideFlags: 0
@@ -9782,6 +9845,7 @@ MonoBehaviour:
   player: {fileID: 1181797110}
   fillImage: {fileID: 1506102259}
   offset: {x: 0, y: 0.7, z: 0}
+  showInGame: 0
 --- !u!114 &1506102259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11304,9 +11368,11 @@ MonoBehaviour:
   content: {fileID: 551014482}
   viewport: {fileID: 1742555272}
   playerMarker: {fileID: 1817538137}
+  positionTracker: {fileID: 0}
   zoomSpeed: 0.15
   minZoom: 1
   maxZoom: 3
+  initialZoom: 1
   moveSpeed: 500
 --- !u!114 &1765083839
 MonoBehaviour:
@@ -11689,6 +11755,10 @@ MonoBehaviour:
   requireKeyPress: 0
   interactKey: 101
   fadeOnTransition: 1
+  blockClones: 1
+  barrierShowDistance: 3
+  barrierFadeTime: 0.25
+  barrierColor: {r: 0.6, g: 0.85, b: 1, a: 0.45}
 --- !u!1 &1785171959
 GameObject:
   m_ObjectHideFlags: 0
@@ -14352,3 +14422,4 @@ SceneRoots:
   - {fileID: 780419941}
   - {fileID: 2031881137}
   - {fileID: 220544374}
+  - {fileID: 260945506}

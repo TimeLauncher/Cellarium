@@ -87,6 +87,10 @@ public class SavePoint : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsMapOpen ||
+    PauseMenu.IsPaused ||
+    LymphGateTravel.IsTraveling)
+            return;
         if (!Input.GetKeyDown(KeyCode.E) || PlayerManager.Instance == null ||
             PlayerManager.Instance.allPlayers.Count == 0) return;
         PlayerController main = PlayerManager.Instance.allPlayers[0];

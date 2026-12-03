@@ -218,7 +218,16 @@ public class MapIconManager : MonoBehaviour
             sizeX = target.IconSize.x,
             sizeY = target.IconSize.y
         };
+        // 림프 게이트 고유 ID 저장
+        if (target.IconType == MapIconType.LymphGate)
+        {
+            LymphGate gate = target.GetComponentInParent<LymphGate>();
 
+            if (gate != null)
+            {
+                entry.gateId = gate.GateId;
+            }
+        }
         // 고정 아이콘만 저장
         if (target.IconType != MapIconType.DroppedCell)
         {
@@ -302,6 +311,19 @@ public class MapIconManager : MonoBehaviour
         image.sprite = sprite;
         image.preserveAspect = true;
         image.raycastTarget = false;
+        // 림프 게이트 선택 정보 연결
+        if (entry.iconType == MapIconType.LymphGate &&
+            !string.IsNullOrEmpty(entry.gateId))
+        {
+            LymphGateMapIcon gateIcon =
+                iconObject.AddComponent<LymphGateMapIcon>();
+
+            gateIcon.Initialize(
+                entry.gateId,
+                entry.sceneName,
+                image
+            );
+        }
     }
     private Sprite GetIconSprite(MapIconType iconType)
     {

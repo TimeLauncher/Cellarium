@@ -25,6 +25,8 @@ public class MapIconSaveEntry
 
     public float sizeX;
     public float sizeY;
+
+    public string gateId;
 }
 
 

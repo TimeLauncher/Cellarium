@@ -76,7 +76,10 @@ public class PauseMenu : MonoBehaviour
     {
         // =========================
         // M : 지도
-        // =========================
+        // =========================\
+        if (LymphGateTravel.IsConfirmOpen ||
+    LymphGateTravel.IsTraveling)
+            return;
         if (Input.GetKeyDown(KeyCode.M))
         {
             // 설정창 / 종료창 / Pause 메뉴가 열려있으면

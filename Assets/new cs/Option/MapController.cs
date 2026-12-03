@@ -27,6 +27,9 @@ public class MapController : MonoBehaviour
 
     private void Update()
     {
+        if (LymphGateTravel.IsConfirmOpen ||
+    LymphGateTravel.IsTraveling)
+            return;
         bool isMapOpen = PauseMenu.IsMapOpen;
 
         if (!isMapOpen)

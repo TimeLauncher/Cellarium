@@ -22,6 +22,9 @@ public class PauseMenu : MonoBehaviour
     private GameObject gameplayUI;
 
     public static bool IsMapOpen { get; private set; }
+    public static bool IsLymphGateMode { get; private set; }
+
+    public static LymphGate CurrentLymphGate { get; private set; }
     private static PauseMenu instance;
 
     private bool isQuitConfirmOpen;
@@ -40,6 +43,8 @@ public class PauseMenu : MonoBehaviour
     {
         IsPaused = false;
         IsMapOpen = false;
+        IsLymphGateMode = false;
+        CurrentLymphGate = null;
         isQuitConfirmOpen = false;
 
         Time.timeScale = 1f;
@@ -221,6 +226,8 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         IsPaused = false;
         IsMapOpen = false;
+        IsLymphGateMode = false;
+        CurrentLymphGate = null;
 
         Debug.Log("[PauseMenu] 자동 저장 후 타이틀 이동");
 
@@ -275,6 +282,8 @@ public class PauseMenu : MonoBehaviour
 
         IsPaused = false;
         IsMapOpen = false;
+        IsLymphGateMode = false;
+        CurrentLymphGate = null;
     }
     public void OpenSettings()
     {
@@ -320,10 +329,33 @@ public class PauseMenu : MonoBehaviour
 
         StartCoroutine(CenterMapNextFrame());
     }
+    public static void OpenLymphGateMap(LymphGate gate)
+    {
+        if (instance == null || gate == null)
+            return;
 
+        if (IsPaused || IsMapOpen ||
+            instance.isSettingsOpen ||
+            instance.isQuitConfirmOpen ||
+            instance.mapPanel == null)
+            return;
+
+        IsLymphGateMode = true;
+        CurrentLymphGate = gate;
+
+        instance.OpenMap();
+
+        Debug.Log(
+            $"[LymphGate] 이동 지도 열기: {gate.GateId}"
+        );
+    }
     public void CloseMap()
     {
         IsMapOpen = false;
+
+        // 림프 게이트 모드 초기화
+        IsLymphGateMode = false;
+        CurrentLymphGate = null;
 
         if (mapPanel != null)
             mapPanel.SetActive(false);

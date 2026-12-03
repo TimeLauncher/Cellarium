@@ -4557,6 +4557,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1326983230}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &700831337
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 700831338}
+  - component: {fileID: 700831339}
+  m_Layer: 0
+  m_Name: ArrivalPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &700831338
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700831337}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1785171960}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &700831339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700831337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64ed01a5877d9184d9011c262e7f73f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneEntryPoint
+  entryId: A01_LymphGate
+  arrivalStyle: 0
+  jumpInDepth: 2
+  jumpInSideOffset: 1
+  jumpInVelocity: 14
+  fallInHeight: 3
+  landingPause: 0.25
+  airArrivalMaxDuration: 3
+  walkInOnArrival: 1
+  walkInDistance: 1.8
+  walkInDirection: 1
+  waitForFadeIn: 1
+  walkStartScreenAlpha: 0.55
+  fadeWaitTimeout: 2
+  walkInSpeedRatio: 0.5
+  walkInDelay: 0
+  walkInMaxDuration: 2.5
 --- !u!1 &701474055
 GameObject:
   m_ObjectHideFlags: 0
@@ -5255,8 +5316,8 @@ GameObject:
   - component: {fileID: 794923066}
   - component: {fileID: 794923065}
   - component: {fileID: 794923064}
-  - component: {fileID: 794923063}
   - component: {fileID: 794923067}
+  - component: {fileID: 794923068}
   m_Layer: 0
   m_Name: OBJ_LymphGate
   m_TagString: Untagged
@@ -5264,19 +5325,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &794923063
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 794923062}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7863939a154f8c34d9725f64620f73a5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LymphGate
-  isOpen: 0
 --- !u!61 &794923064
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5413,6 +5461,23 @@ MonoBehaviour:
   iconSprite: {fileID: -5828474959326346466, guid: 8ea6f17eeb38baa4490ed03c98bbab49, type: 3}
   worldOffset: {x: 0, y: 0}
   iconSize: {x: 40, y: 40}
+--- !u!114 &794923068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 794923062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58542eede838daa4d88dfcf2daba0f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LymphGate
+  gateId: A01_LymphGate
+  usageHintSprite: {fileID: -4059347035253421813, guid: 67eba8e4db72b45408447efa91ff2ba0, type: 3}
+  hintShowRange: 3
+  hintOffset: {x: 0, y: 1.5, z: 0}
+  hintScale: 0.5
 --- !u!1 &806787778
 GameObject:
   m_ObjectHideFlags: 0
@@ -11789,6 +11854,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 794923066}
+  - {fileID: 700831338}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1786248547

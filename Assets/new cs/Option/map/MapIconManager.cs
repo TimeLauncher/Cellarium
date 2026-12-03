@@ -8,28 +8,56 @@ public class MapIconManager : MonoBehaviour
     [Header("Map")]
     [SerializeField] private RectTransform content;
 
+    [Header("Restore Icon Sprites")]
+    [SerializeField] private Sprite savePointSprite;
+    [SerializeField] private Sprite lymphGateSprite;
+    [SerializeField] private Sprite droppedCellSprite;
+
     private Dictionary<string, RectTransform> iconRoots =
         new Dictionary<string, RectTransform>();
+
+    private List<MapIconSaveEntry> savedIcons =
+        new List<MapIconSaveEntry>();
+
+    private SaveData loadedSaveData;
+    [Header("Dropped Cell Icon")]
+    [SerializeField]
+    private Vector2 droppedCellIconSize =
+    new Vector2(24f, 24f);
+
+    private List<GameObject> droppedCellIcons =
+        new List<GameObject>();
 
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+
+        DeathCellStash.OnChanged += RefreshDroppedCellIcons;
+
+        RefreshDroppedCellIcons();
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        DeathCellStash.OnChanged -= RefreshDroppedCellIcons;
     }
 
     private void Start()
     {
+        RestoreSavedIconsIfNeeded();
         RefreshIcons();
+        RefreshDroppedCellIcons();
     }
 
     private void OnSceneLoaded(
-        Scene scene, LoadSceneMode mode)
+        Scene scene,
+        LoadSceneMode mode)
     {
+        RestoreSavedIconsIfNeeded();
         RefreshIcons();
+        RefreshDroppedCellIcons();
     }
 
     public void RefreshIcons()
@@ -50,7 +78,10 @@ public class MapIconManager : MonoBehaviour
             return;
 
         RectTransform iconRoot = GetIconRoot(area);
-
+        // 현재 씬의 기존 저장 기록 제거
+        savedIcons.RemoveAll(
+            entry => entry.sceneName == sceneName
+        );
         // 기존 씬 아이콘 제거
         for (int i = iconRoot.childCount - 1; i >= 0; i--)
         {
@@ -72,6 +103,9 @@ public class MapIconManager : MonoBehaviour
             if (target.gameObject.scene.name != sceneName)
                 continue;
 
+            if (target.IconType == MapIconType.DroppedCell)
+                continue;
+
             CreateIcon(
                 target,
                 area,
@@ -87,6 +121,7 @@ public class MapIconManager : MonoBehaviour
         {
             marker.transform.SetAsLastSibling();
         }
+        RefreshDroppedCellIcons();
     }
 
     private MapArea FindMapArea(string sceneName)
@@ -149,10 +184,10 @@ public class MapIconManager : MonoBehaviour
     }
 
     private void CreateIcon(
-        MapIconTarget target,
-        MapArea area,
-        Bounds worldBounds,
-        RectTransform iconRoot)
+    MapIconTarget target,
+    MapArea area,
+    Bounds worldBounds,
+    RectTransform iconRoot)
     {
         if (target.IconSprite == null)
             return;
@@ -171,18 +206,68 @@ public class MapIconManager : MonoBehaviour
             worldPosition.y
         );
 
+        // 아이콘 저장용 데이터 생성
+        MapIconSaveEntry entry = new MapIconSaveEntry
+        {
+            sceneName = area.SceneName,
+            iconType = target.IconType,
+
+            normalizedX = normalizedX,
+            normalizedY = normalizedY,
+
+            sizeX = target.IconSize.x,
+            sizeY = target.IconSize.y
+        };
+
+        // 고정 아이콘만 저장
+        if (target.IconType != MapIconType.DroppedCell)
+        {
+            savedIcons.Add(entry);
+        }
+
+        // 실제 지도 아이콘 생성
+        CreateIconFromData(
+            entry,
+            area,
+            iconRoot,
+            target.IconSprite
+        );
+    }
+    private void RestoreSavedIconsIfNeeded()
+    {
+        if (SaveManager.Instance == null)
+            return;
+
+        SaveData data = SaveManager.Instance.CurrentData;
+
+        if (data == null || loadedSaveData == data)
+            return;
+
+        loadedSaveData = data;
+
+        ImportAllIcons(data.mapIconData);
+    }
+    private void CreateIconFromData(
+    MapIconSaveEntry entry,
+    MapArea area,
+    RectTransform iconRoot,
+    Sprite sprite)
+    {
+        if (sprite == null)
+            return;
+
         Rect rect = area.RectTransform.rect;
 
         float iconX = Mathf.Lerp(
             rect.xMin,
             rect.xMax,
-            normalizedX
+            entry.normalizedX
         );
 
         float iconY = Mathf.Lerp(
             rect.yMin,
             rect.yMax,
-            normalizedY
+            entry.normalizedY
         );
 
         Vector2 mapPosition =
@@ -190,7 +275,7 @@ public class MapIconManager : MonoBehaviour
             + area.MarkerOffset;
 
         GameObject iconObject = new GameObject(
-            target.IconType.ToString(),
+            entry.iconType.ToString(),
             typeof(RectTransform),
             typeof(Image)
         );
@@ -202,15 +287,180 @@ public class MapIconManager : MonoBehaviour
 
         iconRect.anchorMin = iconRoot.pivot;
         iconRect.anchorMax = iconRoot.pivot;
-        iconRect.pivot = new Vector2(0.5f, 0.5f);
 
-        iconRect.sizeDelta = target.IconSize;
+        iconRect.pivot =
+            new Vector2(0.5f, 0.5f);
+
+        iconRect.sizeDelta =
+            new Vector2(entry.sizeX, entry.sizeY);
+
         iconRect.anchoredPosition = mapPosition;
 
-        Image image = iconObject.GetComponent<Image>();
+        Image image =
+            iconObject.GetComponent<Image>();
 
-        image.sprite = target.IconSprite;
+        image.sprite = sprite;
         image.preserveAspect = true;
         image.raycastTarget = false;
+    }
+    private Sprite GetIconSprite(MapIconType iconType)
+    {
+        switch (iconType)
+        {
+            case MapIconType.SavePoint:
+                return savePointSprite;
+
+            case MapIconType.LymphGate:
+                return lymphGateSprite;
+
+            case MapIconType.DroppedCell:
+                return droppedCellSprite;
+
+            default:
+                return null;
+        }
+    }
+    public List<MapIconSaveEntry> ExportAllIcons()
+    {
+        Debug.Log(
+            $"[MapIconManager] 아이콘 {savedIcons.Count}개 저장"
+        );
+
+        return new List<MapIconSaveEntry>(savedIcons);
+    }
+    public void ImportAllIcons(
+    List<MapIconSaveEntry> data)
+    {
+        // 기존 아이콘 제거
+        foreach (RectTransform root in iconRoots.Values)
+        {
+            if (root == null)
+                continue;
+
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                GameObject oldIcon =
+                    root.GetChild(i).gameObject;
+
+                oldIcon.SetActive(false);
+                Destroy(oldIcon);
+            }
+        }
+
+        savedIcons.Clear();
+
+        if (data == null)
+        {
+            RefreshDroppedCellIcons();
+            return;
+        }
+
+        foreach (MapIconSaveEntry entry in data)
+        {
+            if (entry == null)
+                continue;
+
+            // 드롭된 셀은 별도 시스템에서 관리
+            if (entry.iconType == MapIconType.DroppedCell)
+                continue;
+
+            MapArea area = FindMapArea(entry.sceneName);
+
+            if (area == null)
+                continue;
+
+            savedIcons.Add(entry);
+
+            Sprite sprite =
+                GetIconSprite(entry.iconType);
+
+            if (sprite == null)
+                continue;
+
+            RectTransform iconRoot = GetIconRoot(area);
+
+            CreateIconFromData(
+                entry,
+                area,
+                iconRoot,
+                sprite
+            );
+
+            // 플레이어 마커 최상단 유지
+            MapPlayerMarker marker =
+                area.GetComponentInChildren<MapPlayerMarker>(true);
+
+            if (marker != null)
+            {
+                marker.transform.SetAsLastSibling();
+            }
+        }
+
+        Debug.Log(
+            $"[MapIconManager] 아이콘 {savedIcons.Count}개 복원 완료"
+        );
+        RefreshDroppedCellIcons();
+    }
+    public void RefreshDroppedCellIcons()
+    {
+        // 기존 드롭 셀 아이콘만 제거
+        foreach (GameObject icon in droppedCellIcons)
+        {
+            if (icon == null)
+                continue;
+
+            icon.SetActive(false);
+            Destroy(icon);
+        }
+
+        droppedCellIcons.Clear();
+
+        if (content == null || droppedCellSprite == null)
+            return;
+
+        // 현재 남아 있는 사망 셀 기록 가져오기
+        List<MapIconSaveEntry> entries =
+            DeathCellStash.GetMapIcons();
+
+        foreach (MapIconSaveEntry entry in entries)
+        {
+            MapArea area = FindMapArea(entry.sceneName);
+
+            if (area == null)
+                continue;
+
+            RectTransform iconRoot = GetIconRoot(area);
+
+            entry.sizeX = droppedCellIconSize.x;
+            entry.sizeY = droppedCellIconSize.y;
+
+            int previousChildCount = iconRoot.childCount;
+
+            CreateIconFromData(
+                entry,
+                area,
+                iconRoot,
+                droppedCellSprite
+            );
+
+            if (iconRoot.childCount > previousChildCount)
+            {
+                GameObject icon =
+                    iconRoot.GetChild(
+                        iconRoot.childCount - 1
+                    ).gameObject;
+
+                droppedCellIcons.Add(icon);
+            }
+
+            // 플레이어 마커 최상단 유지
+            MapPlayerMarker marker =
+                area.GetComponentInChildren<MapPlayerMarker>(true);
+
+            if (marker != null)
+            {
+                marker.transform.SetAsLastSibling();
+            }
+        }
     }
 }

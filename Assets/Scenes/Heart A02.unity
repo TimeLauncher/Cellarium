@@ -229,6 +229,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -238,6 +240,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 0
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -282,6 +288,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   engageRange: 8
   projectilePrefab: {fileID: 4789779386128304187, guid: 54d88cc04de8449498db2f6aff1d7dee, type: 3}
   firePoint: {fileID: 513376689}
@@ -332,7 +364,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.9675, y: 1.8075}
+    oldSize: {x: 4.32, y: 4.32}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -673,6 +705,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CellChunk
   cellAmount: 50
+  isDarkCell: 0
   persistentId: 
   pickupDelay: 0
   popGravity: 14
@@ -680,6 +713,9 @@ MonoBehaviour:
   popBlockMask:
     serializedVersion: 2
     m_Bits: 0
+  attractStartSpeed: 4
+  attractAcceleration: 40
+  attractArriveDistance: 0.3
 --- !u!58 &103668400
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1346,6 +1382,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealCell
   healAmount: 100
+  dropSpeed: 12
 --- !u!58 &210127390
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1577,6 +1614,8 @@ MonoBehaviour:
   maxHp: 150
   moveSpeed: 2
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -1586,6 +1625,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -1630,6 +1673,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   dashWindup: 0.5
   dashSpeed: 13
   dashMaxDuration: 3.5
@@ -1676,7 +1745,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.7275, y: 1.2075}
+    oldSize: {x: 3.455, y: 2.415}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -2128,6 +2197,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1.5
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -2137,6 +2208,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 0.5
@@ -2181,6 +2256,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
 --- !u!61 &364103355
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -2219,7 +2320,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.0166667, y: 1.29}
+    oldSize: {x: 1.525, y: 1.935}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -12313,6 +12414,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSwitch
   detectMargin: 0.15
   latch: 1
+  toggle: 0
   normalSprite: {fileID: 4716589463879140218, guid: bf66d05df4406c04bb7e9f6a4dc3d9d9, type: 3}
   pressedSprite: {fileID: -3864355842741003333, guid: 209c677b3daefed4e83588f14d813f81, type: 3}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -12602,6 +12704,10 @@ MonoBehaviour:
   requireKeyPress: 0
   interactKey: 101
   fadeOnTransition: 1
+  blockClones: 1
+  barrierShowDistance: 3
+  barrierFadeTime: 0.25
+  barrierColor: {r: 0.6, g: 0.85, b: 1, a: 0.45}
 --- !u!61 &529528784
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13459,6 +13565,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1.5
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -13468,6 +13576,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 0.5
@@ -13512,6 +13624,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
 --- !u!61 &861977118
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13550,7 +13688,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.0166667, y: 1.29}
+    oldSize: {x: 1.525, y: 1.935}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -15624,6 +15762,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 2.6
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -15633,6 +15773,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -15677,11 +15821,44 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
-  chaseSpeed: 2.6
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   diveAttackRange: 4
   diveSpeed: 14
   diveWindup: 0.5
   diveMaxDuration: 1
+  rotateOnDive: 1
+  diveRotationMaxAngle: 70
+  diveVisualRoot: {fileID: 0}
+  faceDeadZone: 0.3
+  stopDiveOnTerrainHit: 1
+  diveBounceSpeed: 3
+  diveBounceTime: 0.15
+  diveBouncePause: 0.5
 --- !u!61 &1441570646
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15720,7 +15897,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.7933333, y: 0.7966667}
+    oldSize: {x: 4.909091, y: 4.909091}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -16018,6 +16195,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneEntryPoint
   entryId: from_A03
+  arrivalStyle: 0
+  jumpInDepth: 2
+  jumpInSideOffset: 1
+  jumpInVelocity: 14
+  fallInHeight: 3
+  landingPause: 0.25
+  airArrivalMaxDuration: 3
   walkInOnArrival: 1
   walkInDistance: 1.8
   walkInDirection: -1
@@ -68134,6 +68318,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1.5
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -68143,6 +68329,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 0.5
@@ -68187,6 +68377,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
 --- !u!61 &1723498257
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -68225,7 +68441,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.0166667, y: 1.29}
+    oldSize: {x: 1.525, y: 1.935}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -68809,6 +69025,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -68818,6 +69036,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 0
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -68862,6 +69084,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   engageRange: 8
   projectilePrefab: {fileID: 4789779386128304187, guid: 54d88cc04de8449498db2f6aff1d7dee, type: 3}
   firePoint: {fileID: 864382090}
@@ -68912,7 +69160,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.9675, y: 1.8075}
+    oldSize: {x: 4.32, y: 4.32}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -69018,6 +69266,7 @@ GameObject:
   - component: {fileID: 1895529378}
   - component: {fileID: 1895529377}
   - component: {fileID: 1895529376}
+  - component: {fileID: 1895529380}
   m_Layer: 0
   m_Name: OBJ_SavePoint
   m_TagString: Untagged
@@ -69046,6 +69295,7 @@ MonoBehaviour:
   hintScale: 0.5
   hideHintAfterActivate: 0
   persistentId: 
+  respawnMonstersOnSave: 1
 --- !u!61 &1895529377
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -69166,6 +69416,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2062150452}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1895529380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895529375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df72fc65892d2a54e80cb5489059f3ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapIconTarget
+  iconType: 0
+  iconSprite: {fileID: -3888386918112690902, guid: 57810e584ecb63a43ac3bb45e77b8a01, type: 3}
+  worldOffset: {x: 0, y: 0}
+  iconSize: {x: 40, y: 40}
 --- !u!114 &1972489971
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69183,6 +69449,10 @@ MonoBehaviour:
   requireKeyPress: 0
   interactKey: 101
   fadeOnTransition: 1
+  blockClones: 1
+  barrierShowDistance: 3
+  barrierFadeTime: 0.25
+  barrierColor: {r: 0.6, g: 0.85, b: 1, a: 0.45}
 --- !u!1 &1973165753
 GameObject:
   m_ObjectHideFlags: 0
@@ -69369,7 +69639,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
   targetCamera: {fileID: 866211449}
-  parallaxFactor: 0
+  parallaxFactorX: 0
+  parallaxFactorY: 0
+  parallaxYMigrated: 1
   followX: 1
   followY: 1
   centerOnCamera: 1
@@ -115335,6 +115607,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSwitch
   detectMargin: 0.15
   latch: 1
+  toggle: 0
   normalSprite: {fileID: 2530564911472380330, guid: 2d3b9de9bd54d7044b2d3b2950e665ae, type: 3}
   pressedSprite: {fileID: -6033804811190297774, guid: 3db49c59ef11bd94f8891de35925278e, type: 3}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -115450,6 +115723,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSwitch
   detectMargin: 0.15
   latch: 1
+  toggle: 0
   normalSprite: {fileID: 2530564911472380330, guid: 2d3b9de9bd54d7044b2d3b2950e665ae, type: 3}
   pressedSprite: {fileID: -6033804811190297774, guid: 3db49c59ef11bd94f8891de35925278e, type: 3}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -115580,6 +115854,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSwitch
   detectMargin: 0.15
   latch: 1
+  toggle: 0
   normalSprite: {fileID: 4716589463879140218, guid: bf66d05df4406c04bb7e9f6a4dc3d9d9, type: 3}
   pressedSprite: {fileID: -3864355842741003333, guid: 209c677b3daefed4e83588f14d813f81, type: 3}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -115799,6 +116074,8 @@ MonoBehaviour:
   maxHp: 100
   moveSpeed: 1
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 2.6
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -115808,6 +116085,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 0
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 1
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -115852,11 +116133,44 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
-  chaseSpeed: 2.6
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   diveAttackRange: 4
   diveSpeed: 14
   diveWindup: 0.5
   diveMaxDuration: 1
+  rotateOnDive: 1
+  diveRotationMaxAngle: 70
+  diveVisualRoot: {fileID: 0}
+  faceDeadZone: 0.3
+  stopDiveOnTerrainHit: 1
+  diveBounceSpeed: 3
+  diveBounceTime: 0.15
+  diveBouncePause: 0.5
 --- !u!61 &2084478668
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -115895,7 +116209,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.7933333, y: 0.7966667}
+    oldSize: {x: 4.909091, y: 4.909091}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -121315,6 +121629,8 @@ MonoBehaviour:
   maxHp: 200
   moveSpeed: 0.5
   consumeThreshold: 0.25
+  separateChaseSpeed: 0
+  chaseSpeed: 3
   detectionRange: 6
   detectionExpandMultiplier: 3
   playerMask:
@@ -121324,6 +121640,10 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 320
+  noticeDuration: 0
+  noticeTrigger: Notice
+  noticeSound: {fileID: 0}
+  chaseMemoryTime: 0
   avoidLedges: 0
   ledgeCheckAhead: 0.3
   ledgeCheckDepth: 1.2
@@ -121368,6 +121688,32 @@ MonoBehaviour:
   cellPickupDelay: 0.45
   cellPopUpSpeed: 4
   cellPopSideSpeed: 2.5
+  absorbCellsOnConsume: 1
+  cellAbsorbDelay: 0.2
+  actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   engageRange: 8
   projectilePrefab: {fileID: 4789779386128304187, guid: 54d88cc04de8449498db2f6aff1d7dee, type: 3}
   firePoint: {fileID: 810513965}
@@ -121423,7 +121769,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 2.14, y: 3.42}
+    oldSize: {x: 7.2, y: 7.2}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -121547,6 +121893,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneEntryPoint
   entryId: from_A01
+  arrivalStyle: 0
+  jumpInDepth: 2
+  jumpInSideOffset: 1
+  jumpInVelocity: 14
+  fallInHeight: 3
+  landingPause: 0.25
+  airArrivalMaxDuration: 3
   walkInOnArrival: 1
   walkInDistance: 2.5
   walkInDirection: 1

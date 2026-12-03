@@ -253,7 +253,17 @@ public class SaveManager : MonoBehaviour
                 $"[SaveManager] 전체 탐험률: {CurrentData.progress}%"
             );
         }
+        // 지도 아이콘 저장
+        MapIconManager iconManager =
+            FindFirstObjectByType<MapIconManager>(
+                FindObjectsInactive.Include
+            );
 
+        if (iconManager != null)
+        {
+            CurrentData.mapIconData =
+                iconManager.ExportAllIcons();
+        }
         // 기존 JSON 저장 함수 사용
         SaveGame();
 

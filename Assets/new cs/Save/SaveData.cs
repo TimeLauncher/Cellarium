@@ -14,6 +14,21 @@ public class MapFogSaveEntry
     public string sceneName;
     public string fogData;
 }
+[Serializable]
+public class MapIconSaveEntry
+{
+    public string sceneName;
+    public MapIconType iconType;
+
+    public float normalizedX;
+    public float normalizedY;
+
+    public float sizeX;
+    public float sizeY;
+
+    public string gateId;
+}
+
 
 public class SaveData
 {
@@ -78,7 +93,9 @@ public class SaveData
 
     public List<MapFogSaveEntry> mapFogData =
         new List<MapFogSaveEntry>();
-
+   
+    public List<MapIconSaveEntry> mapIconData =
+    new List<MapIconSaveEntry>();
 
 
 

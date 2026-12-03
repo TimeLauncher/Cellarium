@@ -19,8 +19,35 @@ public static class DeathCellStash
         public Vector3 position;
         public int amount;
         public GameObject prefab;
+        public bool hasMapPosition;
+        public Vector2 normalizedMapPosition;
     }
+    public static event System.Action OnChanged;
 
+    public static List<MapIconSaveEntry> GetMapIcons()
+    {
+        var result = new List<MapIconSaveEntry>();
+
+        foreach (Entry e in entries)
+        {
+            if (!e.hasMapPosition)
+                continue;
+
+            result.Add(new MapIconSaveEntry
+            {
+                sceneName = e.scene,
+                iconType = MapIconType.DroppedCell,
+
+                normalizedX = e.normalizedMapPosition.x,
+                normalizedY = e.normalizedMapPosition.y,
+
+                sizeX = 24f,
+                sizeY = 24f
+            });
+        }
+
+        return result;
+    }
     static readonly List<Entry> entries = new List<Entry>();
 
     const float PickupDelayAfterRespawn = 0.5f;
@@ -34,16 +61,59 @@ public static class DeathCellStash
     }
 
     // 사망 시 호출. prefab을 비우면 기본 셀 덩어리(Resources/Effects/CellDrop) 모습으로 나온다.
-    public static void Add(string scene, Vector3 position, int amount, GameObject prefab)
+    public static void Add(
+     string scene,
+     Vector3 position,
+     int amount,
+     GameObject prefab)
     {
-        if (amount <= 0 || string.IsNullOrEmpty(scene)) return;
-        entries.Add(new Entry { scene = scene, position = position, amount = amount, prefab = prefab });
+        if (amount <= 0 || string.IsNullOrEmpty(scene))
+            return;
+
+        Entry entry = new Entry
+        {
+            scene = scene,
+            position = position,
+            amount = amount,
+            prefab = prefab
+        };
+
+        MapCameraBounds cameraBounds =
+            Object.FindFirstObjectByType<MapCameraBounds>();
+
+        if (cameraBounds != null &&
+            cameraBounds.Collider != null &&
+            cameraBounds.gameObject.scene.name == scene)
+        {
+            Bounds bounds = cameraBounds.Collider.bounds;
+
+            entry.normalizedMapPosition = new Vector2(
+                Mathf.InverseLerp(
+                    bounds.min.x,
+                    bounds.max.x,
+                    position.x
+                ),
+                Mathf.InverseLerp(
+                    bounds.min.y,
+                    bounds.max.y,
+                    position.y
+                )
+            );
+
+            entry.hasMapPosition = true;
+        }
+
+        entries.Add(entry);
+
+        OnChanged?.Invoke();
     }
 
     // 새 게임 / 타이틀 진입 시 (GameSession)
     public static void Clear()
     {
         entries.Clear();
+
+        OnChanged?.Invoke();
     }
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -64,6 +134,11 @@ public static class DeathCellStash
         chunk.pickupDelay = Mathf.Max(chunk.pickupDelay, PickupDelayAfterRespawn);
 
         // 주웠을 때만 기록을 지운다 — 씬을 나가서 덩어리 오브젝트가 사라져도 기록은 남아 다음에 다시 생긴다
-        chunk.onCollected = () => entries.Remove(e);
+        chunk.onCollected = () =>
+        {
+            entries.Remove(e);
+
+            OnChanged?.Invoke();
+        };
     }
 }

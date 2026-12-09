@@ -21,6 +21,9 @@ public class RespawnManager : MonoBehaviour
     string defaultScene;
     Vector3 defaultPos;
 
+    int carriedCells = -1;
+
+
     bool pendingRespawn;
     bool respawnUsedDefault; // 이번 부활이 '기본 지점' 부활인지 (체크포인트 부활과 위치 적용이 다르다)
 
@@ -88,6 +91,7 @@ public class RespawnManager : MonoBehaviour
         pendingRespawn = false;
         respawnUsedDefault = false;
         RespawnInProgress = false;
+        carriedCells = -1;
     }
 
     // DefaultRespawnPoint 마커가 Awake에서 호출 — 세이브 없을 때 돌아갈 지점 등록
@@ -97,7 +101,10 @@ public class RespawnManager : MonoBehaviour
         defaultScene = scene;
         defaultPos = pos;
     }
-
+    public void CarryCellsThroughRespawn(int cells)
+    {
+        carriedCells = Mathf.Max(0, cells);
+    }
     // 사망 시 호출 — 체크포인트(없으면 기본 지점, 그것도 없으면 현재) 씬을 리로드.
     // 리로드로 모든 배치 오브젝트가 초기 상태로 돌아간다.
     public void Respawn()
@@ -111,7 +118,7 @@ public class RespawnManager : MonoBehaviour
         // ★ 반드시 LoadScene 이전. 새 씬 오브젝트의 Awake가 sceneLoaded 콜백보다 먼저 돌기 때문에,
         //   로드 후에 정리하면 문·코인이 낡은 상태를 읽고 시작한다.
         if (WorldState.Instance != null)
-            WorldState.Instance.ApplyRespawnPolicy();
+            WorldState.Instance.ApplyRespawnPolicy(keepPickups: carriedCells >= 0); // 셀을 들고 부활하면 셀 덩어리도 먹은 그대로 (셀 복사 방지)
 
         string scene;
         if (hasCheckpoint)
@@ -156,6 +163,11 @@ public class RespawnManager : MonoBehaviour
             m.fissionUnlocked = savedFissionUnlocked || WorldState.AnyDarkCellConsumed();
         }
 
+        // 사망 셀 덩어리를 떨구고 남은 셀 (세이브가 없어 기본 지점으로 부활해도 적용)
+        if (m != null && carriedCells >= 0)
+            m.cellCurrency = carriedCells;
+        carriedCells = -1;
+
         // 플레이어 위치는 등록(Start)이 끝난 뒤 한 프레임 후 적용
         StartCoroutine(ApplyPositionAfterLoad());
     }
@@ -170,7 +182,7 @@ public class RespawnManager : MonoBehaviour
         PlayerController main = m.allPlayers[0];
         if (hasCheckpoint) main.transform.position = checkpointPos;
         else if (respawnUsedDefault) main.transform.position = defaultPos;
-        main.RestoreFromConsume(main.maxHp, main.maxFissionGauge); // 체력/분열 게이지 완전 회복
+        main.RestoreAfterRespawn(); // 체력/분열 게이지 완전 회복
 
         // 부활 위치로 옮긴 직후 카메라도 붙인다 — 안 하면 씬에 저장된 카메라 위치에서
         // 부활 지점까지 스르륵 따라오면서 화면이 흔들린 것처럼 보인다 (씬 이동과 같은 문제)
@@ -179,5 +191,25 @@ public class RespawnManager : MonoBehaviour
         // 부활 복원이 끝난 뒤에야 진행상황 저장을 재개시킨다
         RespawnInProgress = false;
         if (GameProgress.Instance != null) GameProgress.Instance.CaptureNow();
+    }
+    // 세이브 파일을 불러왔을 때 체크포인트 상태를 복원
+    public void LoadCheckpointFromSave(
+        string sceneName,
+        Vector3 position,
+        SaveData data)
+    {
+        hasCheckpoint = true;
+
+        checkpointScene = sceneName;
+        checkpointPos = position;
+
+        savedCell = data.cellCurrency;
+        savedDarkCell = data.darkCellCurrency;
+        savedMaxFission = data.maxFissionCount;
+        savedFissionUnlocked = data.fissionUnlocked;
+
+        Debug.Log(
+            $"[RespawnManager] 세이브 체크포인트 복원 - {sceneName} / {position}"
+        );
     }
 }

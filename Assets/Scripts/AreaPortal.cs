@@ -32,8 +32,31 @@ public class AreaPortal : MonoBehaviour
              "씬에 ScreenFadeManager가 없으면 이 값과 무관하게 즉시 이동한다")]
     public bool fadeOnTransition = true;
 
+    // A12~A13 Fix '분열체의 씬 이동 기능 제거': 분열체는 씬 이동 영역에 들어갈 수 없다.
+    //   통로 영역에 분열체만 막는 방벽을 세운다 — 분열체를 조종해 다가가면 페이드 인으로 나타나 통과를 막고,
+    //   멀어지면 페이드 아웃으로 사라진다. 본체는 방벽과 충돌하지 않는다.
+    [Header("분열체 차단 방벽")]
+    [Tooltip("켜면 분열체는 이 통로로 씬을 이동할 수 없고, 통로 영역에 분열체만 막는 방벽이 생긴다")]
+    public bool blockClones = true;
+    [Tooltip("조종 중인 분열체가 이 거리(타일) 안에 오면 방벽이 보인다")]
+    [Min(0f)] public float barrierShowDistance = 3f;
+    [Tooltip("방벽이 나타나고 사라지는 시간(초)")]
+    [Min(0.01f)] public float barrierFadeTime = 0.25f;
+    public Color barrierColor = new Color(0.6f, 0.85f, 1f, 0.45f);
+
     private bool triggered;
     private bool playerInRange;
+
+    BoxCollider2D barrierCol;
+    SpriteRenderer barrierView;
+    float barrierAlpha;
+    readonly System.Collections.Generic.HashSet<Collider2D> barrierIgnored = new System.Collections.Generic.HashSet<Collider2D>();
+
+    static bool IsClone(Collider2D c)
+    {
+        PlayerController pc = c.GetComponentInParent<PlayerController>();
+        return pc != null && pc.isClone;
+    }
 
     void Awake()
     {
@@ -43,30 +66,100 @@ public class AreaPortal : MonoBehaviour
             col.isTrigger = true;
             Debug.LogWarning($"[{name}] Collider2D를 Is Trigger로 바꿨습니다. 통로는 트리거여야 합니다.", this);
         }
+        if (blockClones && col != null) CreateBarrier(col);
+    }
+
+    void CreateBarrier(Collider2D area)
+    {
+        var go = new GameObject("CloneBarrier");
+        go.layer = gameObject.layer;
+        go.transform.SetParent(transform, false);
+        // 통로 콜라이더 범위 그대로 (월드 기준 → 로컬로)
+        Bounds b = area.bounds;
+        go.transform.position = b.center;
+        Vector3 ls = transform.lossyScale;
+        barrierCol = go.AddComponent<BoxCollider2D>();
+        barrierCol.size = new Vector2(b.size.x / Mathf.Max(0.0001f, Mathf.Abs(ls.x)), b.size.y / Mathf.Max(0.0001f, Mathf.Abs(ls.y)));
+
+        barrierView = go.AddComponent<SpriteRenderer>();
+        var tex = new Texture2D(1, 1);
+        tex.SetPixel(0, 0, Color.white);
+        tex.Apply();
+        barrierView.sprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        barrierView.drawMode = SpriteDrawMode.Sliced;
+        barrierView.size = barrierCol.size;
+        barrierView.sortingOrder = 50;
+        SetBarrierAlpha(0f);
+    }
+
+    void SetBarrierAlpha(float a)
+    {
+        barrierAlpha = a;
+        if (barrierView == null) return;
+        Color c = barrierColor;
+        c.a = barrierColor.a * a;
+        barrierView.color = c;
+        barrierView.enabled = a > 0.001f;
+    }
+
+    // 본체와는 충돌하지 않게 하고, 조종 중인 분열체가 가까우면 방벽을 보인다
+    void UpdateBarrier()
+    {
+        if (barrierCol == null) return;
+        PlayerManager m = PlayerManager.Instance;
+        bool show = false;
+        if (m != null)
+        {
+            foreach (var p in m.allPlayers)
+            {
+                if (p == null) continue;
+                if (!p.isClone)
+                {
+                    foreach (var c in p.GetComponentsInChildren<Collider2D>())
+                        if (c != null && barrierIgnored.Add(c)) Physics2D.IgnoreCollision(barrierCol, c, true);
+                    continue;
+                }
+                if (p == m.currentPlayer &&
+                    Vector2.Distance(barrierCol.ClosestPoint(p.transform.position), p.transform.position) <= barrierShowDistance)
+                    show = true;
+            }
+        }
+        float target = show ? 1f : 0f;
+        if (!Mathf.Approximately(barrierAlpha, target))
+            SetBarrierAlpha(Mathf.MoveTowards(barrierAlpha, target, Time.deltaTime / barrierFadeTime));
     }
 
     void Update()
     {
+        UpdateBarrier();
         if (!requireKeyPress || !playerInRange || triggered) return;
         if (SceneEntryPoint.EntrySequenceActive) return;
+        if (PlayerInputLock.IsLocked) return;
         if (Input.GetKeyDown(interactKey)) Go();
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponentInParent<PlayerController>() == null) return;
+        if (IsClone(other)) return; // 분열체는 씬을 이동하지 않는다
         playerInRange = true;
 
         // ★ 입장 연출 중엔 발동시키지 않는다. 걸어 나오는 시작 지점이 문 안쪽이라
         //   그대로 두면 도착하자마자 이 트리거를 밟아 왔던 씬으로 도로 튕긴다.
         if (SceneEntryPoint.EntrySequenceActive) return;
 
+        // ★ 연출로 조작이 잠긴 동안(EventTriggerZone의 '끌려가는 연출' 등)에도 발동하지 않는다.
+        //   A03에서 백혈구 병사가 플레이어를 A06 쪽으로 끌고 가는데, 그 목표 지점 근처에
+        //   A06으로 가는 문이 있다. 막아두지 않으면 연출이 정한 LoadScene 대신 이 문이 먼저
+        //   발동해서, 연출이 중간에 잘린 채 씬이 넘어간다.
+        if (PlayerInputLock.IsLocked) return;
+
         if (!requireKeyPress) Go();
     }
 
     void OnTriggerExit2D(Collider2D other)
     {
-        if (other.GetComponentInParent<PlayerController>() != null) playerInRange = false;
+        if (other.GetComponentInParent<PlayerController>() != null && !IsClone(other)) playerInRange = false;
     }
 
     void Go()

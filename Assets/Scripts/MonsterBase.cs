@@ -101,6 +101,11 @@ public class MonsterBase : MonoBehaviour, IConsumable
     [Tooltip("피격 시 스프라이트가 물드는 시간. 0이면 색 변화 없음")]
     public float hitFlashDuration = 0.12f;
 
+    [Tooltip("켜면 피격 시 스프라이트가 흰 빛으로 점멸한다 (기획서 A14 — 대시·함정 등 모든 피해). 끄면 예전처럼 Hit Flash Color로 물든다")]
+    public bool hitFlashWhite = true;
+    [Tooltip("흰색 점멸 색. 알파 = 점멸 세기 (맞은 순간 최대, Hit Flash Duration 동안 사라짐)")]
+    public Color hitFlashWhiteColor = new Color(1f, 1f, 1f, 0.85f);
+
     [Header("셀 드랍")]
     // 기본값은 전 몬스터 공통(총량 10 ÷ 5개 = 개당 2)이라 씬에 넣지 않고 여기 둔다.
     // 씬마다 박아두면 몬스터를 새로 놓을 때마다 빠뜨리고, 씬 저장 사고로 날아가기도 한다.
@@ -376,7 +381,7 @@ public class MonsterBase : MonoBehaviour, IConsumable
         if (hitFlashTimer > 0f) hitFlashTimer -= Time.deltaTime;
 
         if (spr != null)
-            spr.color = IsDead && TintYellowWhenDead ? Color.yellow : (hitFlashTimer > 0f ? hitFlashColor : baseColor);
+            spr.color = IsDead && TintYellowWhenDead ? Color.yellow : (hitFlashTimer > 0f && !hitFlashWhite ? hitFlashColor : baseColor);
 
         if (IsDead)
         {
@@ -1171,6 +1176,13 @@ public class MonsterBase : MonoBehaviour, IConsumable
         }
     }
 
+    // 함정(낙하 혈전 등)에 맞았을 때. 기본은 일반 피해와 같다.
+    // 보스 엔카처럼 함정 적중에 별도 반응(큰 피해·그로기·보상 드랍)이 있는 몬스터만 override
+    public virtual void TakeTrapDamage(float amount, Object trap)
+    {
+        TakeDamage(amount, Vector2.down);
+    }
+
     // 맞은 자리에 이펙트를 띄우고 스프라이트를 잠깐 물들인다.
     // 죽은 뒤(노란 시체)엔 색을 건드리지 않으므로 이펙트만 나간다.
     protected void PlayHitEffect(Vector2 hitDirection)
@@ -1179,7 +1191,12 @@ public class MonsterBase : MonoBehaviour, IConsumable
         HitEffect.Play(hitEffect, pos, hitDirection, spr);
 
         if (hitFlashDuration > 0f)
+        {
             hitFlashTimer = hitFlashDuration;
+            // 죽은 뒤(노란 시체)엔 점멸하지 않는다
+            if (hitFlashWhite && spr != null && !(IsDead && TintYellowWhenDead))
+                SpriteFlash.For(spr).Flash(hitFlashWhiteColor, hitFlashDuration);
+        }
     }
 
     // 셀 드랍. 몸통(피격) 콜라이더 범위 안에 무작위로 흩뿌린다.

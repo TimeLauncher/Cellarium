@@ -96,7 +96,16 @@ public class PlayerManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Alpha2)) SwitchControl(1);
         if (Input.GetKeyDown(KeyCode.Alpha3)) SwitchControl(2);
         if (Input.GetKeyDown(KeyCode.Alpha4)) SwitchControl(3);
-        if (Input.GetKeyDown(KeyCode.R)) RecallAllClones();
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            // 기획서 A14: 회수 입력 직후 회수음 (본체에서, 회수할 분열체가 있을 때만)
+            if (allPlayers.Count > 1 && allPlayers[0] != null)
+            {
+                PlayerSFX sfx = allPlayers[0].GetComponent<PlayerSFX>();
+                if (sfx != null) sfx.PlayRecallSound();
+            }
+            RecallAllClones();
+        }
 
         if (Input.GetKeyDown(cycleControlKey)) CycleControl();
 

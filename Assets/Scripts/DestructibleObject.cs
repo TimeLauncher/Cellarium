@@ -16,6 +16,8 @@ public class DestructibleObject : WorldActivator
 
     [Tooltip("파괴 기록용 식별자. 비우면 계층 경로로 자동 생성된다 (오브젝트를 옮기면 바뀌므로 확정되면 적어둘 것)")]
     public string persistentId = "";
+    [Tooltip("켜면(기본) 한 번 부서지면 다시 생기지 않는다. 끄면 기록하지 않고 Restore()로 되살릴 수 있다 (보스방 신경 다발처럼 재생성되는 것)")]
+    public bool persistent = true;
 
     [Header("피격 연출")]
     public HitEffect.Settings hitEffect = new HitEffect.Settings
@@ -56,7 +58,7 @@ public class DestructibleObject : WorldActivator
     protected virtual void Start()
     {
         id = WorldState.MakeId(this, persistentId);
-        if (WorldState.Has(WorldCategory.Destructible, id))
+        if (persistent && WorldState.Has(WorldCategory.Destructible, id))
         {
             IsDestroyed = true;
             OnAlreadyDestroyed();
@@ -94,9 +96,21 @@ public class DestructibleObject : WorldActivator
         if (CurrentHp > 0f) return;
 
         IsDestroyed = true;
-        WorldState.Record(WorldCategory.Destructible, id ?? WorldState.MakeId(this, persistentId));
+        if (persistent) WorldState.Record(WorldCategory.Destructible, id ?? WorldState.MakeId(this, persistentId));
         DropCells();
         OnDestroyed();
+    }
+
+    // 부서지기 전 상태로 되돌린다 (persistent가 꺼진 것 전용). 체력 가득, 꺼진 상태.
+    // 기본 OnDestroyed는 오브젝트를 지우므로 되살릴 수 있는 건 겉모습만 끄는 DestructibleActivator뿐이다
+    public virtual void Restore()
+    {
+        if (persistent) return;
+        CurrentHp = maxHp;
+        IsDestroyed = false;
+        IsActive = false;
+        flashTimer = 0f;
+        if (spr != null) spr.color = baseColor;
     }
 
     // 체력이 0이 된 순간. 기본은 오브젝트 제거.

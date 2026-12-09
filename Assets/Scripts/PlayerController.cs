@@ -78,6 +78,17 @@ public class PlayerController : MonoBehaviour
     // 원래 튕겨나갈 속도 그대로 날아간다. 점프·대시·피격 등 다른 행동을 하면 바로 끝난다.
     [Tooltip("대시로 맞힌 순간 화이트셀이 멈춰 있는 시간(히트스톱). 0이면 멈추지 않는다. 0.04~0.1 사이 추천")]
     [Min(0f)] public float dashHitStopTime = 0.06f;
+
+    // 기획서 A14 '화이트셀 타격 및 피격 효과'. 조종 중인 캐릭터에만 적용된다.
+    [Header("화면 진동 / 피격 점멸")]
+    [Tooltip("대시로 몬스터를 맞힌 순간 화면 진동 (세기 타일 / 시간 초 / 떨림 빠르기). 세기 0이면 끔")]
+    public CameraShake.Settings dashHitShake = new CameraShake.Settings(0.12f, 0.12f, 30f);
+    [Tooltip("피격 순간 화면 진동 — 아주 짧고 미묘하게")]
+    public CameraShake.Settings hurtShake = new CameraShake.Settings(0.06f, 0.1f, 35f);
+    [Tooltip("피격 순간 화면 테두리 점멸 색. 알파 = 세기 (흰색+살짝 하늘색, 눈 아프지 않게 낮게). 알파 0이면 끔")]
+    public Color hurtEdgeFlashColor = new Color(0.92f, 0.97f, 1f, 0.35f);
+    [Tooltip("화면 테두리 점멸 시간(초)")]
+    [Min(0f)] public float hurtEdgeFlashDuration = 0.25f;
     [Tooltip("지상에서 시작한 대시가 공중에서 끝나면 공중 대시 1회를 소모한다 (대시→점프→대시 연속 방지)")]
     public bool groundDashConsumesAirDash = true;
 
@@ -921,6 +932,7 @@ private RuntimeAnimatorController cloneAnimatorController;
     // 대시 적중 순간 호출 — 방금 넣은 튕겨나가는 속도를 보관하고 잠깐 멈춘다
     void StartDashHitStop()
     {
+        if (IsControlled()) CameraShake.Shake(dashHitShake);
         if (dashHitStopTime <= 0f) return;
         dashHitStopTimer = dashHitStopTime;
         dashHitStopVelocity = rb.linearVelocity;
@@ -1150,6 +1162,10 @@ private RuntimeAnimatorController cloneAnimatorController;
         scriptedMoveX = 0f;
     }
 
+    // 지금 플레이어가 조종 중인 캐릭터인가 (화면 연출은 조종 중인 쪽만)
+    bool IsControlled() => PlayerManager.Instance == null || PlayerManager.Instance.currentPlayer == null
+                           || PlayerManager.Instance.currentPlayer == this;
+
     public void TakeDamage(float amount, Vector2 knockback = default, float stunTime = 0f,
                            DamageSource source = DamageSource.Attack)
     {
@@ -1170,6 +1186,12 @@ private RuntimeAnimatorController cloneAnimatorController;
         EndSaveMotion();
         CancelFissionCharge(); // 홀드 중 맞으면 분열 차징도 끊긴다 (확정된 분열은 그대로 진행)
         EndDashHitStop();
+
+        if (IsControlled())
+        {
+            CameraShake.Shake(hurtShake);
+            ScreenEdgeFlash.Flash(hurtEdgeFlashColor, hurtEdgeFlashDuration);
+        }
 
         // 분열체는 피격 시 사망 (QA (4). 추후 1회 무효화 등 추가 예정)
         // 그 자리에서 사라지지 않고 본체까지 날아와 흡수된다 — 도착 시 Destroy,

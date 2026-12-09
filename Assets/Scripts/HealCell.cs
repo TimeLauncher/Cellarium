@@ -8,6 +8,9 @@ public class HealCell : MonoBehaviour, IConsumable
 {
     public float healAmount = 100f;
 
+    [Tooltip("섭취하면 회복되는 분열 게이지 (보스 잔해 등). 0이면 체력만 회복")]
+    public float fissionAmount = 0f;
+
     [Tooltip("DropTo로 떨어뜨릴 때 낙하 속도 (침식 거미균 회복 오브젝트 드랍 등)")]
     public float dropSpeed = 12f;
 
@@ -36,7 +39,7 @@ public class HealCell : MonoBehaviour, IConsumable
 
     public void OnConsumed(PlayerController consumer)
     {
-        consumer.RestoreFromConsume(healAmount, 0f);
+        consumer.RestoreFromConsume(healAmount, fissionAmount);
     }
 
     // 지금 위치에서 landAt까지 떨어진다 (트리거 콜라이더라 물리로는 바닥에 못 서므로 직접 옮긴다)

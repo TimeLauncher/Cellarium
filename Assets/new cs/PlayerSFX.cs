@@ -34,6 +34,8 @@ public class PlayerSFX : MonoBehaviour
     [SerializeField] private AudioClip fissionSpawnSound;
     [Tooltip("1·2·3·4(및 조종 전환 키)로 분열체 조종을 바꾼 직후 재생")]
     [SerializeField] private AudioClip switchControlSound;
+    [Tooltip("R(분열 회수) 입력 직후 재생 (기획서 A14). 회수할 분열체가 있을 때만")]
+    [SerializeField] private AudioClip recallSound;
 
     private float footstepTimer;
     private AudioSource chargeSource; // 차지음은 취소 시 끊어야 해서 전용 소스
@@ -98,6 +100,12 @@ public class PlayerSFX : MonoBehaviour
     {
         if (audioSource != null && fissionSpawnSound != null)
             audioSource.PlayOneShot(fissionSpawnSound);
+    }
+
+    public void PlayRecallSound()
+    {
+        if (audioSource != null && recallSound != null)
+            audioSource.PlayOneShot(recallSound);
     }
 
     public void PlaySwitchControlSound()

@@ -41,6 +41,9 @@ public class FallingClot : MonoBehaviour
     [Header("기록")]
     [Tooltip("떨어진 기록용 식별자. 비우면 계층 경로로 자동 생성된다")]
     public string persistentId = "";
+    [Tooltip("켜면(기본) 한 번 떨어진 혈전은 다시 생기지 않는다. " +
+             "끄면 기록하지 않고, 바닥에 닿으면 숨겨졌다가 Rearm()으로 다시 매달린다 (보스방처럼 함정이 재생성되는 곳)")]
+    public bool persistent = true;
 
     enum State { Hanging, Shaking, Falling, Done }
     State state = State.Hanging;
@@ -50,6 +53,11 @@ public class FallingClot : MonoBehaviour
     Collider2D area;
     string id;
     readonly HashSet<Object> alreadyHit = new HashSet<Object>();
+
+    // 떨어지기 시작했거나 이미 바닥에 닿았다
+    public bool HasStartedFalling => state == State.Falling || state == State.Done;
+    // 바닥에 닿아 끝났다 (persistent가 꺼져 있으면 숨겨진 상태)
+    public bool IsDone => state == State.Done;
 
     void Awake()
     {
@@ -61,7 +69,7 @@ public class FallingClot : MonoBehaviour
     void Start()
     {
         id = "clot:" + WorldState.MakeId(this, persistentId);
-        if (WorldState.Has(WorldCategory.Destructible, id)) Destroy(gameObject);
+        if (persistent && WorldState.Has(WorldCategory.Destructible, id)) Destroy(gameObject);
     }
 
     void Update()
@@ -82,7 +90,7 @@ public class FallingClot : MonoBehaviour
                 speed = startSpeed;
                 state = State.Falling;
                 // 한 번 떨어지기 시작하면 다시 매달리지 않는다
-                WorldState.Record(WorldCategory.Destructible, id);
+                if (persistent) WorldState.Record(WorldCategory.Destructible, id);
                 break;
 
             case State.Falling:
@@ -110,8 +118,23 @@ public class FallingClot : MonoBehaviour
         if (landed)
         {
             state = State.Done;
-            Destroy(gameObject);
+            if (persistent) Destroy(gameObject);
+            else gameObject.SetActive(false);
         }
+    }
+
+    // 처음 매달린 자리로 되돌려 다시 떨어질 수 있게 한다 (persistent가 꺼진 혈전 전용 — 보스방 상단 구역 재생성).
+    // ★ 연결된 장치(신경 다발 등)를 먼저 되돌려 놓을 것. 장치가 켜진 채면 매달리자마자 다시 떨어진다
+    public void Rearm()
+    {
+        if (persistent) return;
+        if (area == null) Awake();
+        state = State.Hanging;
+        speed = 0f;
+        timer = 0f;
+        alreadyHit.Clear();
+        transform.position = hangPos;
+        gameObject.SetActive(true);
     }
 
     // 몸 아래로 dist 안에 닿는 지형(트리거·몬스터·PC·부서지는 오브젝트 제외)이 있는가
@@ -153,7 +176,7 @@ public class FallingClot : MonoBehaviour
             if (mb != null)
             {
                 if (!alreadyHit.Add(mb)) continue;
-                mb.TakeDamage(monsterDamage, Vector2.down);
+                mb.TakeTrapDamage(monsterDamage, this); // 보스(엔카)는 함정 적중으로 따로 반응한다
                 continue;
             }
 

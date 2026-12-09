@@ -19,9 +19,17 @@ public class DestructibleActivator : DestructibleObject
     [Tooltip("부서진 뒤 보여줄 이미지. 비우면 부서지면 아예 사라진다")]
     public Sprite destroyedSprite;
 
+    Sprite intactSprite;
+    Renderer[] renderers;
+    bool[] rendererWasOn;
+
     protected override void Awake()
     {
         base.Awake();
+        if (spr != null) intactSprite = spr.sprite;
+        renderers = GetComponentsInChildren<Renderer>(true);
+        rendererWasOn = new bool[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++) rendererWasOn[i] = renderers[i].enabled;
         if (!blocksPlayer)
             foreach (var c in GetComponents<Collider2D>()) c.isTrigger = true;
     }
@@ -49,6 +57,18 @@ public class DestructibleActivator : DestructibleObject
             return;
         }
         foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+    }
+
+    // 보스방 상단 구역 재생성 — 다시 부술 수 있는 원래 모습으로 (persistent가 꺼져 있을 때만)
+    public override void Restore()
+    {
+        if (persistent) return;
+        base.Restore();
+        foreach (var c in GetComponents<Collider2D>()) c.enabled = true;
+        if (spr != null && intactSprite != null) spr.sprite = intactSprite;
+        if (renderers != null)
+            for (int i = 0; i < renderers.Length; i++)
+                if (renderers[i] != null) renderers[i].enabled = rendererWasOn[i];
     }
 
     // 연결 장치는 isActiveAndEnabled도 보므로 컴포넌트는 켜둔 채로 둔다

@@ -51,6 +51,10 @@ public class SpiderGerm : MonsterBase
     public float pounceWindup = 1f;
     [Tooltip("체공 시간 (점프 높이와 무관하게 고정)")]
     public float pounceAirTime = 0.5f;
+    [Tooltip("PC 벽 압박 시 뒤로 점프하는 체공 시간(초). 작을수록 빠르게 빠진다 (기획서 A14: 후퇴 점프 속도 빠르게)")]
+    [Min(0.05f)] public float retreatJumpAirTime = 0.3f;
+    [Tooltip("후퇴 점프 높이 (타일)")]
+    [Min(0f)] public float retreatJumpHeight = 1f;
     public float pounceCooldown = 6f;
     public float pounceDamage = 50f;
     [Tooltip("착지 지점 공격 범위 (반지름)")]
@@ -359,13 +363,13 @@ public class SpiderGerm : MonsterBase
         if (rb != null) { rb.linearVelocity = Vector2.zero; rb.gravityScale = 0f; }
 
         Vector2 start = transform.position;
-        float airTime = Mathf.Max(0.05f, pounceAirTime);
+        float airTime = Mathf.Max(0.05f, retreatJumpAirTime);
         float t = 0f;
         while (t < airTime)
         {
             t += Time.fixedDeltaTime;
             float k = Mathf.Clamp01(t / airTime);
-            transform.position = Vector2.Lerp(start, land, k) + Vector2.up * (Mathf.Sin(k * Mathf.PI) * pounceHeight * 0.5f);
+            transform.position = Vector2.Lerp(start, land, k) + Vector2.up * (Mathf.Sin(k * Mathf.PI) * retreatJumpHeight);
             yield return new WaitForFixedUpdate();
         }
         transform.position = land;

@@ -1166,7 +1166,7 @@ Transform:
   m_GameObject: {fileID: 103668395}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 90.740005, y: 20.95, z: 0}
+  m_LocalPosition: {x: 90.61, y: 28.44, z: 0}
   m_LocalScale: {x: 1.5903, y: 1.5903, z: 1.5903}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1345,7 +1345,7 @@ Transform:
   m_GameObject: {fileID: 140951688}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 68.12, y: -3.21, z: 0}
+  m_LocalPosition: {x: 75.34, y: -5.22, z: 0}
   m_LocalScale: {x: 0.42986, y: 0.8745, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2121,7 +2121,7 @@ Transform:
   m_GameObject: {fileID: 333649481}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.1814203, y: -1.5255604, z: 0}
+  m_LocalPosition: {x: 1.45, y: 0.68, z: 0}
   m_LocalScale: {x: 0.42986, y: 0.8745, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13548,7 +13548,7 @@ Transform:
   m_GameObject: {fileID: 652533453}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.56, y: 4.87, z: 0}
+  m_LocalPosition: {x: -0.01, y: -0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14723,7 +14723,7 @@ Transform:
   m_GameObject: {fileID: 866211444}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.361433, y: -21.50241, z: -12.6605}
+  m_LocalPosition: {x: -10.358549, y: -23.51066, z: -12.6605}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14931,7 +14931,7 @@ Transform:
   m_GameObject: {fileID: 880254290}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 68.16, y: 1.18, z: 0}
+  m_LocalPosition: {x: 75.3, y: -0.3, z: 0}
   m_LocalScale: {x: 0.42986, y: 0.8745, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15604,10 +15604,10 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 58, y: 33}
-      - {x: -57, y: 33}
-      - {x: -57, y: -32}
-      - {x: 58, y: -32}
+    - - {x: 65.00027, y: 41.99971}
+      - {x: -57.998116, y: 41.999542}
+      - {x: -57.99699, y: -34.00976}
+      - {x: 65.00038, y: -33.998135}
   m_UseDelaunayMesh: 1
 --- !u!4 &1013250891
 Transform:
@@ -15684,7 +15684,7 @@ Transform:
   m_GameObject: {fileID: 1135275787}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -7, y: 5.1, z: 0}
+  m_LocalPosition: {x: -4.8, y: 4.62, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16083,10 +16083,10 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 54, y: 28}
-      - {x: -57, y: 28}
-      - {x: -57, y: -32}
-      - {x: 54, y: -32}
+    - - {x: 65.00059, y: 42.00148}
+      - {x: -57.998066, y: 42.000134}
+      - {x: -57.999165, y: -34.00237}
+      - {x: 65.00018, y: -33.99798}
   m_UseDelaunayMesh: 1
 --- !u!4 &1286418843
 Transform:
@@ -16409,7 +16409,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1377532880}
   m_Layer: 0
-  m_Name: monster
+  m_Name: Monster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17291,10 +17291,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneEntryPoint
   entryId: from_A03
-  arrivalStyle: 0
-  jumpInDepth: 2
-  jumpInSideOffset: 1
-  jumpInVelocity: 14
+  arrivalStyle: 1
+  jumpInDepth: 3
+  jumpInSideOffset: 4
+  jumpInVelocity: 20
   fallInHeight: 3
   landingPause: 0.25
   airArrivalMaxDuration: 3
@@ -89617,7 +89617,7 @@ Transform:
   m_GameObject: {fileID: 2128174647}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.2414207, y: 3.5644398, z: 0}
+  m_LocalPosition: {x: 1.45, y: 5.75, z: 0}
   m_LocalScale: {x: 0.42986, y: 0.8745, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

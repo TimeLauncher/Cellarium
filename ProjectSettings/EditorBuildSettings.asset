@@ -29,6 +29,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Heart A06.unity
     guid: 72ce6b8de6a989844b36cd0893c84d62
+  - enabled: 1
+    path: Assets/Scenes/Heart A07.unity
+    guid: 5cfb77e9beb72774397dfac39c1f2906
+  - enabled: 1
+    path: Assets/Scenes/Heart A08.unity
+    guid: 5c16c11dd0931e24a9e6b9449be2f9ea
+  - enabled: 1
+    path: Assets/Scenes/Heart A09.unity
+    guid: fed20849274bcbd49b12b3dce36406cf
+  - enabled: 1
+    path: Assets/Scenes/Heart A10.unity
+    guid: 3d73225a548e95e45a99b525586e0839
+  - enabled: 1
+    path: Assets/Scenes/Heart A11.unity
+    guid: 2b707dff917ef7644a0b1477c3ebbd37
+  - enabled: 1
+    path: Assets/Scenes/Heart A12.unity
+    guid: 85ce226cc71fe6a48b832748f5c74f7b
+  - enabled: 1
+    path: Assets/Scenes/Heart A13.unity
+    guid: 23a37d405169e68408e4d98ac707eb34
+  - enabled: 1
+    path: Assets/Scenes/Heart A14.unity
+    guid: ee762e236f0e4454a97b762c4ecf3221
   - enabled: 0
     path: Assets/Scenes/SampleScene2.unity
     guid: e42193a549774137aa9b7df359381911

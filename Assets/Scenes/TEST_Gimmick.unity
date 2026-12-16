@@ -1973,6 +1973,10 @@ MonoBehaviour:
   centerPull: 10
   exitSpeed: 10
   exitImmunity: 0.35
+  passThroughWalls: 0
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 0
   reverseActivators: []
 --- !u!61 &240771091
 BoxCollider2D:
@@ -2718,7 +2722,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b954e270fd512d84f8b86d0fddd14612, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterNest
-  maxHp: 200
+  maxHp: 250
   persistentId: 
   hitEffect:
     prefab: {fileID: 0}
@@ -2780,17 +2784,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.0000005662441, y: -0.016109765}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2.282, y: 2.43}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.128886, y: 1.6121546}
   m_EdgeRadius: 0
 --- !u!212 &323222955
 SpriteRenderer:
@@ -2841,8 +2845,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.5, g: 0.35, b: 0.15, a: 1}
+  m_Sprite: {fileID: -5621753965538228147, guid: 267fa4e4e468edf4b897fdf62d7d7523, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -3945,6 +3949,10 @@ MonoBehaviour:
   centerPull: 10
   exitSpeed: 10
   exitImmunity: 0.35
+  passThroughWalls: 0
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 0
   reverseActivators:
   - {fileID: 1502172030}
 --- !u!61 &500715543
@@ -8679,7 +8687,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
   targetCamera: {fileID: 577478685}
-  parallaxFactor: 0
+  parallaxFactorX: 0
+  parallaxFactorY: 0
+  parallaxYMigrated: 1
   followX: 1
   followY: 1
   centerOnCamera: 1
@@ -10355,9 +10365,9 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
+    oldSize: {x: 1.26, y: 1.388}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
@@ -10447,6 +10457,11 @@ MonoBehaviour:
   dashInvincibleTime: 0.2
   dashKnockbackControlLock: 0.12
   dashRecoverTime: 0.08
+  dashAttackCollider: {fileID: 0}
+  autoCreateDashAttackCollider: 1
+  dashAttackColliderSize: {x: 1.2, y: 1.1}
+  dashAttackColliderOffset: {x: 0.55, y: 0}
+  dashHitStopTime: 0.06
   groundDashConsumesAirDash: 1
   rotateOnDash: 1
   dashRotationMaxAngle: 70
@@ -10465,6 +10480,7 @@ MonoBehaviour:
   playerPrefab: {fileID: 1181797107}
   fissionMotionLock: 0.5
   fissionHoldDuration: 0.6
+  fissionFailState: 
   cloneScaleRatio: 0.75
   fissionSpawnMargin: 0.15
   cloneAnimatorController: {fileID: 9100000, guid: f50eddeee2fe6a440b8456713bee1ff6, type: 2}
@@ -10493,6 +10509,9 @@ MonoBehaviour:
   fissionDashCost: 100
   deathMotionDuration: 3
   defaultRespawnPosition: {x: 0, y: 0, z: 0}
+  dropCellsOnDeath: 1
+  deathCellDropPercent: 100
+  deathCellChunkPrefab: {fileID: 0}
   returnStartSpeed: 6
   returnMaxSpeed: 22
   returnAcceleration: 45
@@ -10518,6 +10537,16 @@ MonoBehaviour:
     inheritSortingFromTarget: 1
     sortingOrderOffset: 5
     enabled: 1
+  dashEffect:
+    enabled: 1
+    afterimages: 1
+    afterimageInterval: 0.03
+    afterimageLifetime: 0.2
+    afterimageColor: {r: 0.6, g: 0.9, b: 1, a: 0.55}
+    prefab: {fileID: 0}
+    rotateToDashDirection: 1
+    scale: 1
+    lifetime: 0.3
   thrownTimer: 0
 --- !u!95 &1181797111
 Animator:
@@ -10675,6 +10704,14 @@ MonoBehaviour:
   damageSound: {fileID: 8300000, guid: f57c0181f1eea3941a3ac723e603d002, type: 3}
   eatSound: {fileID: 8300000, guid: 19a4767f4e4993f4eb371701e11a38f5, type: 3}
   jumpSound: {fileID: 8300000, guid: 3ce62d5e95e7c9246b083861ffddd9bd, type: 3}
+  moveSound: {fileID: 0}
+  footstepInterval: 0.3
+  footstepPitchVariance: 0.08
+  landingSound: {fileID: 0}
+  landingMinFallSpeed: 4
+  fissionChargeSound: {fileID: 0}
+  fissionSpawnSound: {fileID: 0}
+  switchControlSound: {fileID: 0}
 --- !u!1 &1188731633
 GameObject:
   m_ObjectHideFlags: 0
@@ -12754,6 +12791,10 @@ MonoBehaviour:
   centerPull: 10
   exitSpeed: 10
   exitImmunity: 0.35
+  passThroughWalls: 0
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 0
   reverseActivators: []
 --- !u!61 &1451252823
 BoxCollider2D:
@@ -13125,6 +13166,7 @@ MonoBehaviour:
   player: {fileID: 1181797110}
   fillImage: {fileID: 1506102259}
   offset: {x: 0, y: 0.7, z: 0}
+  showInGame: 0
 --- !u!114 &1506102259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13647,6 +13689,10 @@ MonoBehaviour:
   centerPull: 10
   exitSpeed: 10
   exitImmunity: 0.35
+  passThroughWalls: 0
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 0
   reverseActivators: []
 --- !u!61 &1576951145
 BoxCollider2D:
@@ -15722,6 +15768,10 @@ MonoBehaviour:
   requireKeyPress: 0
   interactKey: 101
   fadeOnTransition: 1
+  blockClones: 1
+  barrierShowDistance: 3
+  barrierFadeTime: 0.25
+  barrierColor: {r: 0.6, g: 0.85, b: 1, a: 0.45}
 --- !u!1 &1785171959
 GameObject:
   m_ObjectHideFlags: 0

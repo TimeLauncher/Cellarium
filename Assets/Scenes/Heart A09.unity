@@ -6050,8 +6050,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &137271410
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -6454,8 +6454,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &181759146
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7071,8 +7071,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &331339340
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7487,8 +7487,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &351055608
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -8594,10 +8594,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46de8ed407161c429f12f2e4f599e40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderWeb
-  lingerDuration: 0
+  lingerDuration: 0.1
   moveMultiplier: 0.5
-  jumpMultiplier: 0.7
-  dashMultiplier: 0.5
+  jumpMultiplier: 0.3
+  dashMultiplier: 0.1
   fallGravityMultiplier: 0.3
   maxFallSpeed: 4
 --- !u!61 &465096672
@@ -8714,7 +8714,7 @@ Transform:
   m_GameObject: {fileID: 465096670}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -15.61944, y: -6.6042366, z: 0}
+  m_LocalPosition: {x: -15.61, y: -6.07, z: 0}
   m_LocalScale: {x: 4.9335, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9146,10 +9146,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BloodFlow
   flowDirection: 2
-  flowSpeed: 15
+  flowSpeed: 18
   centerPull: 10
   exitSpeed: 10
-  exitImmunity: 0.35
+  exitImmunity: 0.2
   passThroughWalls: 0
   wallLayers:
     serializedVersion: 2
@@ -9307,8 +9307,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &596809087
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -14625,8 +14625,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &620507801
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16055,8 +16055,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &764256218
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16518,8 +16518,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &808568756
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16845,8 +16845,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &850283677
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -17153,8 +17153,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &911999687
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -18009,8 +18009,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b130d5378b0d5d45aa9370c94f9919f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaPortal
-  targetScene: Heart A11
-  targetEntryId: from_A09_2
+  targetScene: Heart A12
+  targetEntryId: from_A09
   requireKeyPress: 0
   interactKey: 101
   fadeOnTransition: 1
@@ -18129,7 +18129,7 @@ Transform:
   m_GameObject: {fileID: 1088327334}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12.404341, y: 3.0357628, z: 0}
+  m_LocalPosition: {x: -12.38, y: 2.57, z: 0}
   m_LocalScale: {x: 19.802383, y: 0.9557, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18147,10 +18147,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46de8ed407161c429f12f2e4f599e40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderWeb
-  lingerDuration: 0
+  lingerDuration: 0.1
   moveMultiplier: 0.5
-  jumpMultiplier: 0.7
-  dashMultiplier: 0.5
+  jumpMultiplier: 0.3
+  dashMultiplier: 0.1
   fallGravityMultiplier: 0.3
   maxFallSpeed: 4
 --- !u!61 &1088327337
@@ -23601,8 +23601,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1128579357
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -23845,8 +23845,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2.5
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1134599169
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24358,8 +24358,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1218764653
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24511,8 +24511,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1232559675
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -83465,8 +83465,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1246621414
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -88834,10 +88834,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BloodFlow
   flowDirection: 3
-  flowSpeed: 15
+  flowSpeed: 18
   centerPull: 10
   exitSpeed: 10
-  exitImmunity: 0.35
+  exitImmunity: 0.2
   passThroughWalls: 0
   wallLayers:
     serializedVersion: 2
@@ -88992,8 +88992,8 @@ Transform:
   m_GameObject: {fileID: 1306814344}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -24.55134, y: -3.219139, z: 0}
-  m_LocalScale: {x: -5.080263, y: 0.2812705, z: 1}
+  m_LocalPosition: {x: -24.2601, y: -3.4643, z: 0}
+  m_LocalScale: {x: -5.662816, y: 0.7715478, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 928402767}
@@ -89010,10 +89010,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46de8ed407161c429f12f2e4f599e40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderWeb
-  lingerDuration: 0
+  lingerDuration: 0.1
   moveMultiplier: 0.5
-  jumpMultiplier: 0.7
-  dashMultiplier: 0.5
+  jumpMultiplier: 0.3
+  dashMultiplier: 0.1
   fallGravityMultiplier: 0.3
   maxFallSpeed: 4
 --- !u!61 &1306814347
@@ -89885,8 +89885,8 @@ Transform:
   m_GameObject: {fileID: 1507899869}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6.0862403, y: -6.5642357, z: 0}
-  m_LocalScale: {x: 6.1061926, y: 0.9557, z: 1}
+  m_LocalPosition: {x: -6.1593, y: -5.98, z: 0}
+  m_LocalScale: {x: 5.887591, y: 0.9557, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 928402767}
@@ -89903,10 +89903,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46de8ed407161c429f12f2e4f599e40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderWeb
-  lingerDuration: 0
+  lingerDuration: 0.1
   moveMultiplier: 0.5
-  jumpMultiplier: 0.7
-  dashMultiplier: 0.5
+  jumpMultiplier: 0.3
+  dashMultiplier: 0.1
   fallGravityMultiplier: 0.3
   maxFallSpeed: 4
 --- !u!61 &1507899872
@@ -91185,8 +91185,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1627083958
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -92029,8 +92029,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1699611323
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -92182,8 +92182,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1715430164
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -92507,8 +92507,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eeb8d6f3a58fe634ebc98b620092e30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PulseFloor
-  collapseDelay: 0.5
-  restoreDelay: 2
+  collapseDelay: 1
+  restoreDelay: 3.5
 --- !u!61 &1746847526
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -93529,8 +93529,8 @@ Transform:
   m_GameObject: {fileID: 1940290485}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -22.23624, y: -0.23563766, z: 0}
-  m_LocalScale: {x: 0.44159314, y: 5.7354717, z: 1}
+  m_LocalPosition: {x: -21.9407, y: -0.23563766, z: 0}
+  m_LocalScale: {x: 1.0326279, y: 5.7354717, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 928402767}
@@ -93547,10 +93547,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46de8ed407161c429f12f2e4f599e40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderWeb
-  lingerDuration: 0
+  lingerDuration: 0.1
   moveMultiplier: 0.5
-  jumpMultiplier: 0.7
-  dashMultiplier: 0.5
+  jumpMultiplier: 0.3
+  dashMultiplier: 0.1
   fallGravityMultiplier: 0.3
   maxFallSpeed: 4
 --- !u!61 &1940290488
@@ -93823,11 +93823,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 199735859484061718, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 769.26
+      value: 790.9
       objectReference: {fileID: 0}
     - target: {fileID: 199735859484061718, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 534.74
+      value: 402.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: jumpPower
+      value: 18.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: moveSpeed
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: dashDistance
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: dashKnockbackSpeed
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: dashAttackColliderSize.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
+      propertyPath: dashAttackColliderSize.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5861319480879938389, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: m_LocalPosition.x

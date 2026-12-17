@@ -65487,11 +65487,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 199735859484061718, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 694.4
+      value: 708.7
       objectReference: {fileID: 0}
     - target: {fileID: 199735859484061718, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 543.8
+      value: 532.3
       objectReference: {fileID: 0}
     - target: {fileID: 1035922943121302480, guid: 845075c41c0f57c4f93218ea3ec3fde4, type: 3}
       propertyPath: jumpPower

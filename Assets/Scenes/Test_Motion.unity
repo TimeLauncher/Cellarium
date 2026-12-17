@@ -335,6 +335,144 @@ Transform:
   m_Children: []
   m_Father: {fileID: 200546528}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &40751415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 40751416}
+  - component: {fileID: 40751418}
+  - component: {fileID: 40751417}
+  m_Layer: 0
+  m_Name: "\uC2EC\uC7A5\uC9C0\uC5ED \uD50C\uB7AB\uD3FC_0 (10)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &40751416
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40751415}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1.65, y: -0.27, z: 0}
+  m_LocalScale: {x: 0.4329065, y: 0.3211239, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1110386581}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &40751417
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40751415}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 20.929493, y: 7.4500003}
+    newSize: {x: 20.929493, y: 7.4500003}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 20, y: 6}
+  m_EdgeRadius: 0
+--- !u!212 &40751418
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40751415}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -1829413103941121876, guid: 6d747a4eb80d246478e03888100e0cf9, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 20.929493, y: 7.4500003}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &85196557
 GameObject:
   m_ObjectHideFlags: 0
@@ -511,6 +649,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -903,6 +1061,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -1146,6 +1324,144 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 250423962}
   m_CullTransparentMesh: 1
+--- !u!1 &271184408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 271184409}
+  - component: {fileID: 271184411}
+  - component: {fileID: 271184410}
+  m_Layer: 0
+  m_Name: "\uC2EC\uC7A5\uC9C0\uC5ED \uD50C\uB7AB\uD3FC_0 (13)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &271184409
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271184408}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 18.19, y: -0.45, z: 0}
+  m_LocalScale: {x: 0.22216761, y: 0.38033915, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1110386581}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &271184410
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271184408}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 20.929493, y: 7.4500003}
+    newSize: {x: 20.929493, y: 7.4500003}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 20, y: 6}
+  m_EdgeRadius: 0
+--- !u!212 &271184411
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271184408}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -1829413103941121876, guid: 6d747a4eb80d246478e03888100e0cf9, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 20.929493, y: 7.4500003}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &297295186
 GameObject:
   m_ObjectHideFlags: 0
@@ -1641,15 +1957,29 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
-  persistDeath: 1
-  persistentId: 
-  spawnedAtRuntime: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
   keepDistance: 1
   keepDistanceRange: 4
   wanderInBand: 1
   wanderOuterRange: 9
   wanderRetargetInterval: 0.6
   wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   diveAttackRange: 20
   diveSpeed: 20
   diveWindup: 0.5
@@ -1658,6 +1988,10 @@ MonoBehaviour:
   diveRotationMaxAngle: 70
   diveVisualRoot: {fileID: 0}
   faceDeadZone: 0.3
+  stopDiveOnTerrainHit: 1
+  diveBounceSpeed: 3
+  diveBounceTime: 0.15
+  diveBouncePause: 0.5
 --- !u!61 &444101557
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1926,6 +2260,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -2280,6 +2634,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -2346,16 +2720,19 @@ MonoBehaviour:
   wallPoints: []
   wallMoveSpeed: 14
   wallMoveWalkSpeed: 9
+  wallMoveWindup: 0.8
   chainBurstWindup: 0.5
   chainBurstRecovery: 0
   chainPounceWindup: 0.5
   chainPounceRecovery: 1
   healDropEveryHpLost: 450
   healDropCount: 1
-  healDropRadius: 6
-  healDropFallHeight: 5
+  healLaunchSideSpeed: {x: 2, y: 6}
+  healLaunchUpSpeed: {x: 7, y: 11}
+  healLaunchGravity: 25
   healDropAmount: 100
   healDropPrefab: {fileID: 0}
+  deathDuration: 1.5
   darkCellDropAmount: 1
   darkCellChunkPrefab: {fileID: 0}
 --- !u!61 &526758972
@@ -2976,24 +3353,38 @@ MonoBehaviour:
   - monsters:
     - monster: {fileID: 200546522}
       spawnPoint: {fileID: 2137985692}
+      spawnTime: 0
+      spawnActionDelay: -1
     - monster: {fileID: 200546522}
       spawnPoint: {fileID: 1151336965}
+      spawnTime: 0
+      spawnActionDelay: -1
     spawnActionDelay: 1
     delayBeforeNext: 2
   - monsters:
     - monster: {fileID: 1175973164}
       spawnPoint: {fileID: 764579262}
+      spawnTime: 0
+      spawnActionDelay: -1
     - monster: {fileID: 1175973164}
       spawnPoint: {fileID: 297295187}
+      spawnTime: 0
+      spawnActionDelay: -1
     - monster: {fileID: 792557959}
       spawnPoint: {fileID: 1151336965}
+      spawnTime: 0
+      spawnActionDelay: -1
     spawnActionDelay: 1
     delayBeforeNext: 2
   - monsters:
     - monster: {fileID: 1402979305}
       spawnPoint: {fileID: 297295187}
+      spawnTime: 0
+      spawnActionDelay: -1
     - monster: {fileID: 1468386499}
       spawnPoint: {fileID: 1151336965}
+      spawnTime: 0
+      spawnActionDelay: -1
     spawnActionDelay: 1
     delayBeforeNext: 2
   startDelay: 1
@@ -3368,6 +3759,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -3666,6 +4077,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -4781,6 +5212,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -5438,6 +5889,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 829914832}
+  - {fileID: 40751416}
+  - {fileID: 271184409}
   - {fileID: 1156225621}
   - {fileID: 2126069244}
   - {fileID: 1158787403}
@@ -5627,6 +6080,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -5695,16 +6168,19 @@ MonoBehaviour:
   - {fileID: 902816332}
   wallMoveSpeed: 10
   wallMoveWalkSpeed: 8
+  wallMoveWindup: 0.8
   chainBurstWindup: 0.5
   chainBurstRecovery: 0
   chainPounceWindup: 1
   chainPounceRecovery: 1
   healDropEveryHpLost: 400
   healDropCount: 1
-  healDropRadius: 7
-  healDropFallHeight: 5
+  healLaunchSideSpeed: {x: 2, y: 6}
+  healLaunchUpSpeed: {x: 7, y: 11}
+  healLaunchGravity: 25
   healDropAmount: 100
   healDropPrefab: {fileID: 0}
+  deathDuration: 1.5
   darkCellDropAmount: 1
   darkCellChunkPrefab: {fileID: 0}
 --- !u!61 &1152809989
@@ -6296,15 +6772,29 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
-  persistDeath: 1
-  persistentId: 
-  spawnedAtRuntime: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
   keepDistance: 1
   keepDistanceRange: 3
   wanderInBand: 1
   wanderOuterRange: 6
   wanderRetargetInterval: 1.2
   wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
+  persistDeath: 1
+  persistentId: 
+  spawnedAtRuntime: 0
   diveAttackRange: 20
   diveSpeed: 18
   diveWindup: 0.5
@@ -6313,6 +6803,10 @@ MonoBehaviour:
   diveRotationMaxAngle: 70
   diveVisualRoot: {fileID: 0}
   faceDeadZone: 0.3
+  stopDiveOnTerrainHit: 1
+  diveBounceSpeed: 3
+  diveBounceTime: 0.15
+  diveBouncePause: 0.5
 --- !u!61 &1175973167
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7137,6 +7631,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -7578,6 +8092,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
@@ -8027,7 +8561,7 @@ Transform:
   m_GameObject: {fileID: 1546461904}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -76.735504, y: -26.49985, z: -2.6605}
+  m_LocalPosition: {x: -76.81, y: -25.99, z: -2.6605}
   m_LocalScale: {x: 1, y: 1, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8063,7 +8597,7 @@ MonoBehaviour:
   slamPreDelay: 0.2
   slamPostDelay: 0.2
   dashSpeed: 25
-  dashDistance: 3.5
+  dashDistance: 2.5
   dashCooldown: 0.5
   dashExitPreserve: 0.35
   allowAirDash: 1
@@ -8074,6 +8608,10 @@ MonoBehaviour:
   dashInvincibleTime: 0.2
   dashKnockbackControlLock: 0.12
   dashRecoverTime: 0.08
+  dashAttackCollider: {fileID: 0}
+  autoCreateDashAttackCollider: 1
+  dashAttackColliderSize: {x: 1.2, y: 1.1}
+  dashAttackColliderOffset: {x: 0.55, y: 0}
   dashHitStopTime: 0.06
   groundDashConsumesAirDash: 1
   rotateOnDash: 1
@@ -8184,6 +8722,9 @@ MonoBehaviour:
   footstepPitchVariance: 0.08
   landingSound: {fileID: 8300000, guid: 3775f517a8efc8041b83bc2fdfa3371b, type: 3}
   landingMinFallSpeed: 4
+  fissionChargeSound: {fileID: 0}
+  fissionSpawnSound: {fileID: 0}
+  switchControlSound: {fileID: 0}
 --- !u!58 &1546461908
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -8623,6 +9164,26 @@ MonoBehaviour:
   absorbCellsOnConsume: 1
   cellAbsorbDelay: 0.2
   actionStartDelay: 0
+  spawnTrigger: Spawn
+  spawnSound: {fileID: 0}
+  keepDistance: 0
+  keepDistanceRange: 3
+  wanderInBand: 1
+  wanderOuterRange: 6
+  wanderRetargetInterval: 1.2
+  wanderSpeed: 0
+  avoidTerrain: 1
+  wallDetectDistance: 0.6
+  separateFromMonsters: 1
+  separationDistance: 1.2
+  separationStrength: 0.5
+  retreatWhenPinned: 0
+  pinCheckRange: 2.5
+  pinWallDistance: 1
+  retreatDistance: 4
+  retreatSpeed: 0
+  retreatMaxTime: 1.5
+  retreatCooldown: 3
   persistDeath: 1
   persistentId: 
   spawnedAtRuntime: 0
